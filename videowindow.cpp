@@ -213,10 +213,11 @@ void VideoWindow::setLoop(qint64 startTime, qint64 endTime) {
 }
 
 void VideoWindow::play() {
-    qDebug() << "[VideoWindow] Playing video";
+    qDebug() << "[VideoWindow] Playing video, status:" << (vw_player ? vw_player->mediaStatus() : QMediaPlayer::NoMedia);
     if (vw_player) {
         if (vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia) {
             vw_player->play();
+            qDebug() << "[VideoWindow] Playback started";
         } else {
             qWarning() << "[VideoWindow] Cannot play: Media not loaded. Status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
         }
@@ -260,6 +261,7 @@ void VideoWindow::handleMediaError(QMediaPlayer::Error error, const QString &err
         qDebug() << "[VideoWindow] Current media source:" << vw_player->source().toString();
         qDebug() << "[VideoWindow] Media status:" << vw_player->mediaStatus();
         qDebug() << "[VideoWindow] Playback state:" << vw_player->playbackState();
+        qDebug() << "[VideoWindow] Detailed error:" << vw_player->errorString();
     }
 }
 
