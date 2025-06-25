@@ -194,7 +194,7 @@ void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
     }
 }
 
-void PlaylistWidget::loadPlaylist(const QString &filePath) {
+/* void PlaylistWidget::loadPlaylist(const QString &filePath) {
     m_selectionList->clear(); // Clear preset loops tab
     m_tabWidget->setCurrentIndex(0); // Focus "Playlist Pieces" tab (index 0)
     QFile file(filePath);
@@ -215,9 +215,9 @@ void PlaylistWidget::loadPlaylist(const QString &filePath) {
         updateTabStyles();
         emit playlistLoaded(); // Signal MainWindow
     }
-}
+} */
 
-/* void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
+void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     m_listWidget->clear();
     QFile file(playlistPath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -252,7 +252,7 @@ void PlaylistWidget::loadPlaylist(const QString &filePath) {
     }
     file.close();
     updateTabStyles();
-} */
+}
 
 void PlaylistWidget::loadPlaylistFromFile(const QString &playlistPath) {
     m_listWidget->clear();
