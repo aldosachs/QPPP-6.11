@@ -70,8 +70,9 @@ void PlaylistWidget::updateTabStyles() {
         );
     for (int i = 0; i < m_selectionList->count(); ++i) {
         QListWidgetItem *item = m_selectionList->item(i);
-        item->setSizeHint(QSize(150, 20)); // Fixed size hint
+        item->setSizeHint(QSize(150, 20)); // size hint
     }
+
 }
 
 void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {

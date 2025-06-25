@@ -18,7 +18,6 @@ qt_add_executable(QPlayerV009
     utils.h
     videowindow.cpp videowindow.h
     screenlayoutmanager.cpp screenlayoutmanager.h
-
 )
 
 target_link_libraries(QPlayerV009
