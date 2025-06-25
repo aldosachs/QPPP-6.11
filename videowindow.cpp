@@ -280,13 +280,14 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
 void VideoWindow::closeEvent(QCloseEvent *event) {
     qDebug() << "[VideoWindow] Close event triggered, playback state:" << (vw_player ? vw_player->playbackState() : QMediaPlayer::StoppedState);
     if (vw_player && vw_player->playbackState() != QMediaPlayer::StoppedState) {
-        vw_player->pause(); // Pause instead of closing during playback
+        vw_player->pause(); // Pause instead of closing
         event->ignore();
         qWarning() << "[VideoWindow] Playback active, delaying close";
-    } else {
-        if (vw_player) vw_player->stop();
-        event->accept();
+        return; // Exit early to avoid further processing
     }
+    if (vw_player) vw_player->stop();
+    event->accept();
+    qDebug() << "[VideoWindow] Close accepted";
 }
 
 /* void VideoWindow::closeEvent(QCloseEvent *event) {

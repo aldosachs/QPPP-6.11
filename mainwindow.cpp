@@ -994,7 +994,7 @@ void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, c
         qDebug() << "[MainWindow] Same video path, skipping reset:" << videoPath;
         if (m_videoWindow->getVideoPlayer() && m_videoWindow->getVideoPlayer()->playbackState() != QMediaPlayer::StoppedState) {
             qDebug() << "[MainWindow] Skipping reset due to active playback";
-            return; // Avoid resetting during playback
+            return; // Exit if playing
         }
     } else {
         if (m_videoWindow) {
