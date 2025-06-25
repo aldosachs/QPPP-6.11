@@ -76,6 +76,7 @@ private:
     QLabel *m_elapsedLabel = nullptr;
     QLabel *m_durationLabel = nullptr;
     bool m_isSeeking = false;
+    bool m_hasPresetLoops = false;
     QAction *m_playButton;
     QAction *m_pauseButton;
     QAction *m_stopButton;

@@ -241,6 +241,10 @@ void VideoWindow::stop() {
     }
 }
 
+QMediaPlayer::MediaStatus VideoWindow::mediaStatus() const {
+    return vw_player->mediaStatus(); // Delegate to the internal player
+}
+
 void VideoWindow::handleMediaStatusChanged(QMediaPlayer::MediaStatus status) {
     qDebug() << "[VideoWindow] Media status changed to:" << status;
     if (status == QMediaPlayer::LoadedMedia || status == QMediaPlayer::BufferedMedia) {

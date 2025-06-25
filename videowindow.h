@@ -26,6 +26,7 @@ public:
     void pause();
     void stop();
     QMediaPlayer* getVideoPlayer() { return vw_player; }
+    QMediaPlayer::MediaStatus mediaStatus() const; // Add this method
     void setLoop(qint64 startTime, qint64 endTime);
 
 protected:
