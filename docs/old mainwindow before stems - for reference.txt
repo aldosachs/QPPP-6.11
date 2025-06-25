@@ -1,0 +1,873 @@
+hi Grok, there seems to be a conflict between the existing code and these additions. We need to manage the existing stereo file player (m_player) along side the (new) stem player... I started going through to try and use mstem_player, but it got too complex and confusing with the existing logic. Can you please advise first if you think this is a good idea? There are six faders already set up, but that could easily be 7 (i.e. 1+6) with 1) [master] included alongside 2-6) == [bass][drums][guitar][vocals][piano][other] being the typical default tracks... What do you think, please --> existing code is fairly complex: "#include "mainwindow.h"
+//#include "videowindow.h"
+//#include "imagewindow.h"
+#include "playlistwidget.h"
+#include "utils.h"
+#include "screenlayoutmanager.h"
+#include <QPushButton>
+#include <QVBoxLayout>
+#include <QHBoxLayout>
+#include <QMediaPlayer>
+#include <QFileDialog>
+#include <QKeyEvent>
+#include <QDebug>
+#include <QTimer>
+#include <QMessageBox>
+#include <qmenubar.h>
+#include <qstatusbar.h>
+
+MainWindow::MainWindow(QWidget *parent)
+    : QMainWindow(parent), m_player(new QMediaPlayer(this)), m_audioOutput(new QAudioOutput(this)),
+    m_videoWindow(nullptr), m_imageWindow(nullptr), m_loopStartMs(-1), m_loopEndMs(-1), m_currentBaseName("") {
+
+    setWindowTitle("QPlayerV008");
+    // resources are in folders under "C:/Users/[UserName]/AppData/Roaming/QPlayer"
+    // set for testing in "screenlayoutmanager.h"...
+    auto& applayoutManager = ScreenLayoutManager::instance();
+
+#if defined(DEVELOPMENT_TESTING)
+    applayoutManager.overrideDualMonitor(true); // Simulate single monitor
+#else
+    applayoutManager.detectScreens();
+#endif
+
+    if (applayoutManager.isSingleMonitor()) {
+        // Set up layout for single monitor
+        setGeometry(40, 40, 900, 480);
+        qDebug() << "[MainWindow l.35] -> app single screen = (40, 40, 900, 480)";
+    } else {
+        // Configure dual-monitor layout
+        setGeometry(1940, 40, 900, 480);
+        qDebug() << "[MainWindow l.39] -> app dual screen = (1940, 40, 900, 480)";
+    }
+
+    QIcon icon(resolveAssetPath("assets/icons/QP-icon.png"));
+    setWindowIcon(icon);
+    qDebug() << "[MainWindow] icon set - path:" << resolveAssetPath("assets/icons/QP-icon.png");
+
+    createMenus();
+    m_player->setAudioOutput(m_audioOutput);
+
+    QWidget *centralWidget = new QWidget(this);
+    setCentralWidget(centralWidget);
+    QVBoxLayout *mainLayout = new QVBoxLayout(centralWidget);
+
+    m_controlBar = new QToolBar(this);
+    m_controlBar->setIconSize(QSize(30, 30));
+    QActionGroup *audioGroup = new QActionGroup(this);
+    m_audioFull = new QAction("Full", this);
+    m_audioFull->setIcon(QIcon(resolveAssetPath("assets/icons/fulltrack.png")));
+    m_audioBkg = new QAction("Bkg", this);
+    m_audioBkg->setIcon(QIcon(resolveAssetPath("assets/icons/backingtrack.png")));
+    m_audioSplit = new QAction("Split", this);
+    m_audioSplit->setIcon(QIcon(resolveAssetPath("assets/icons/splittrack.png")));
+    m_audio90pc = new QAction("90%", this);
+    m_audio90pc->setIcon(QIcon(resolveAssetPath("assets/icons/90pctrack.png")));
+    m_audioFull->setCheckable(true);
+    m_audioBkg->setCheckable(true);
+    m_audioSplit->setCheckable(true);
+    m_audio90pc->setCheckable(true);
+    m_audioFull->setChecked(true);
+    audioGroup->addAction(m_audioFull);
+    audioGroup->addAction(m_audioBkg);
+    audioGroup->addAction(m_audioSplit);
+    audioGroup->addAction(m_audio90pc);
+    m_controlBar->addActions(audioGroup->actions());
+    m_controlBar->addSeparator();
+
+    QActionGroup *imageGroup = new QActionGroup(this);
+    m_imageStandard = new QAction("Standard", this);
+    m_imageStandard->setIcon(QIcon(resolveAssetPath("assets/icons/playlist.png")));
+    m_imageLeadsheet = new QAction("Leadsheet", this);
+    m_imageLeadsheet->setIcon(QIcon(resolveAssetPath("assets/icons/leadsheet.png")));
+    m_imageChordsheet = new QAction("Chordsheet", this);
+    m_imageChordsheet->setIcon(QIcon(resolveAssetPath("assets/icons/chordsheet.png")));
+    m_imageGuidetones = new QAction("Guidetones", this);
+    m_imageGuidetones->setIcon(QIcon(resolveAssetPath("assets/icons/piano.png")));
+    m_imageScalepatterns = new QAction("Scalepatterns", this);
+    m_imageScalepatterns->setIcon(QIcon(resolveAssetPath("assets/icons/livemusic.png")));
+    m_imageStandard->setCheckable(true);
+    m_imageLeadsheet->setCheckable(true);
+    m_imageChordsheet->setCheckable(true);
+    m_imageGuidetones->setCheckable(true);
+    m_imageScalepatterns->setCheckable(true);
+    m_imageStandard->setChecked(true);
+    imageGroup->addAction(m_imageStandard);
+    imageGroup->addAction(m_imageLeadsheet);
+    imageGroup->addAction(m_imageChordsheet);
+    imageGroup->addAction(m_imageGuidetones);
+    imageGroup->addAction(m_imageScalepatterns);
+    m_controlBar->addActions(imageGroup->actions());
+
+    m_controlBar->addSeparator();
+
+    QActionGroup *playlistGroup = new QActionGroup(this);
+    m_openplaylistfolder = new QAction("Open play list...", this);
+    m_openplaylistfolder->setIcon(QIcon(resolveAssetPath("assets/icons/openplaylist.png")));
+    m_jazz = new QAction("Jazz guitar practice", this);
+    m_jazz->setIcon(QIcon(resolveAssetPath("assets/icons/jazz.png")));
+    m_beatles = new QAction("Beatles playlist", this);
+    m_beatles->setIcon(QIcon(resolveAssetPath("assets/icons/beatles.png")));
+    m_msb1 = new QAction("MSB 1", this);
+    m_msb1->setIcon(QIcon(resolveAssetPath("assets/icons/msb1.png")));
+    m_msb2 = new QAction("MSB 2", this);
+    m_msb2->setIcon(QIcon(resolveAssetPath("assets/icons/msb2.png")));
+    m_msb3 = new QAction("MSB 3", this);
+    m_msb3->setIcon(QIcon(resolveAssetPath("assets/icons/msb3.png")));
+    m_msb4 = new QAction("MSB 4", this);
+    m_msb4->setIcon(QIcon(resolveAssetPath("assets/icons/msb4.png")));
+    m_msb5 = new QAction("MSB 5", this);
+    m_msb5->setIcon(QIcon(resolveAssetPath("assets/icons/msb5.png")));
+    m_openplaylistfolder->setCheckable(true);
+    m_jazz->setCheckable(true);
+    m_beatles->setCheckable(true);
+    m_msb1->setCheckable(true);
+    m_msb2->setCheckable(true);
+    m_msb3->setCheckable(true);
+    m_msb4->setCheckable(true);
+    m_msb5->setCheckable(true);
+    playlistGroup->addAction(m_openplaylistfolder);
+    playlistGroup->addAction(m_jazz);
+    playlistGroup->addAction(m_beatles);
+    playlistGroup->addAction(m_msb1);
+    playlistGroup->addAction(m_msb2);
+    playlistGroup->addAction(m_msb3);
+    playlistGroup->addAction(m_msb4);
+    playlistGroup->addAction(m_msb5);
+    m_controlBar->addActions(playlistGroup->actions());
+
+    m_controlBar->addSeparator();
+
+    QActionGroup *settingsGroup = new QActionGroup(this);
+    m_settings = new QAction("Settings", this);
+    m_settings->setIcon(QIcon(resolveAssetPath("assets/icons/settings.png")));
+    settingsGroup->addAction(m_settings);
+    m_controlBar->addActions(settingsGroup->actions());
+    m_controlBar->addSeparator();
+
+    mainLayout->addWidget(m_controlBar);
+
+    QHBoxLayout *contentLayout = new QHBoxLayout();
+
+    QWidget *leftPanel = new QWidget(this);
+    QVBoxLayout *leftLayout = new QVBoxLayout(leftPanel);
+
+    m_fileInfoList = new QListWidget(this); // Restored
+    leftLayout->addWidget(m_fileInfoList, 1);
+
+    // Faders
+    QWidget *faderPanel = new QWidget(this);
+    QHBoxLayout *faderLayout = new QHBoxLayout(faderPanel);
+
+    QWidget *masterPanel = new QWidget(this);
+    QVBoxLayout *masterLayout = new QVBoxLayout(masterPanel);
+    m_faderLabels[0] = new QLabel("Master", this);
+    m_masterFader = new QSlider(Qt::Vertical, this);
+    m_masterFader->setRange(0, 100);
+    m_masterFader->setValue(70);
+    masterLayout->addWidget(m_faderLabels[0]);
+    masterLayout->addWidget(m_masterFader);
+    faderLayout->addWidget(masterPanel, 1);
+
+    QWidget *stemsPanel = new QWidget(this);
+    QHBoxLayout *stemsLayout = new QHBoxLayout(stemsPanel);
+    QString stemNames[6] = {"Bass", "Drums", "Guitar", "Vocals", "Piano", "Other"};
+    for (int i = 0; i < 6; ++i) {
+        QWidget *stemWrapper = new QWidget(this);
+        QVBoxLayout *stemLayout = new QVBoxLayout(stemWrapper);
+        m_faderLabels[i + 1] = new QLabel(stemNames[i], this);
+        m_stemFaders[i] = new QSlider(Qt::Vertical, this);
+        m_stemFaders[i]->setRange(0, 100);
+        m_stemFaders[i]->setValue(70);
+        m_stemFaders[i]->setEnabled(false);
+        stemLayout->addWidget(m_faderLabels[i + 1]);
+        stemLayout->addWidget(m_stemFaders[i]);
+        stemsLayout->addWidget(stemWrapper);
+    }
+    faderLayout->addWidget(stemsPanel, 4);
+    leftLayout->addWidget(faderPanel, 2);
+    contentLayout->addWidget(leftPanel, 3);
+
+    m_playlistWidget = new PlaylistWidget(this);
+    m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/QP-playlist.txt"));
+    contentLayout->addWidget(m_playlistWidget, 7);
+    mainLayout->addLayout(contentLayout);
+
+    m_playbar = new QToolBar(this);
+    m_playbar->setIconSize(QSize(16, 16));
+    m_rewindButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewind.png")), "Rewind 5s", this);
+    m_forwardButton = new QAction(QIcon(resolveAssetPath("assets/icons/forward.png")), "Forward 5s", this);
+    m_playButton = new QAction(QIcon(resolveAssetPath("assets/icons/play.png")), "Play Audio", this);
+    m_pauseButton = new QAction(QIcon(resolveAssetPath("assets/icons/pause.png")), "Pause Audio", this);
+    m_stopButton = new QAction(QIcon(resolveAssetPath("assets/icons/stop.png")), "Stop Audio", this);
+    m_loopButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_off.png")), "Loop Audio", this);
+    m_loopStartButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_start.png")), "Set Loop Start", this);
+    m_loopEndButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_end.png")), "Set Loop End", this);
+    m_loopClearButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_clear.png")), "Clear Loop", this);
+    m_loopButton->setCheckable(true);
+    m_playbar->addAction(m_rewindButton);
+    m_playbar->addAction(m_forwardButton);
+    m_playbar->addAction(m_playButton);
+    m_playbar->addAction(m_pauseButton);
+    m_playbar->addAction(m_stopButton);
+    m_playbar->addAction(m_loopButton);
+    m_playbar->addSeparator();
+    m_playbar->addSeparator();
+    m_playbar->addAction(m_loopStartButton);
+    m_playbar->addAction(m_loopEndButton);
+    m_playbar->addAction(m_loopClearButton);
+    m_playbar->addSeparator();
+    m_playbar->addSeparator();
+
+    // Audio transport progress section
+    m_elapsedLabel = new QLabel("0:00", this);
+    m_progressSlider = new QSlider(Qt::Horizontal, this);
+    m_progressSlider->setRange(0, 1000);
+    m_progressSlider->setFixedWidth(200);  // or adjust as needed
+    m_progressSlider->setEnabled(false);
+    m_durationLabel = new QLabel("0:00", this);
+
+    // add some styling and some space limits
+    m_progressSlider->setStyleSheet("QSlider::handle { background: #666; }");
+    m_progressSlider->setStyleSheet(
+        "QSlider::groove:horizontal {"
+        "    background: #333;"
+        "    height: 4px;"
+        "    border-radius: 2px;"
+        "}"
+        "QSlider::handle:horizontal {"
+        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #66f, stop:1 #44d);"
+        "    border: 1px solid #222;"
+        "    width: 12px;"
+        "    height: 12px;"
+        "    border-radius: 6px;"
+        "    margin: -4px 0;" // Center the handle
+        "}"
+        "QSlider::handle:horizontal:hover {"
+        "    background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #88f, stop:1 #66d);"
+        "}"
+        );
+    m_elapsedLabel->setStyleSheet("color: #ccc;");
+    m_durationLabel->setStyleSheet("color: #ccc;");
+
+    m_elapsedLabel->setFixedWidth(40);
+    m_durationLabel->setFixedWidth(40);
+    m_progressSlider->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+
+    // Create a layout widget to hold everything
+    auto *progressWidget = new QWidget(this);
+    auto *progressLayout = new QHBoxLayout(progressWidget);
+    progressLayout->setContentsMargins(0, 0, 0, 0);
+    progressLayout->setSpacing(4);
+
+/*    // Spacer to consume all extra space to the right
+    progressLayout->addStretch(1);  // Push everything that follows to the right
+*/
+    // Add the tightly grouped labels and slider
+    progressLayout->addWidget(m_elapsedLabel);
+    progressLayout->addWidget(m_progressSlider);
+    progressLayout->addWidget(m_durationLabel);
+
+    // Spacer to consume all extra space to the right
+    progressLayout->addStretch(1);  // Push everything that follows to the right
+
+    m_playbar->addWidget(progressWidget);
+    mainLayout->addWidget(m_playbar);
+
+    m_statusBar = new QStatusBar(this);
+    setStatusBar(m_statusBar);
+
+// Master volume
+    m_masterVolume = new QSlider(Qt::Horizontal, this);
+    m_masterVolume->setRange(0, 100);
+    m_masterVolume->setValue(50);
+
+    // Load button
+    m_loadButton = new QPushButton("Load Stems", this);
+    connect(m_loadButton, &QPushButton::clicked, this, &MainWindow::loadStems);
+
+    // Layout
+    auto *controlWidget = new QWidget(this);
+//    auto *mainLayout = new QVBoxLayout(controlWidget);
+    auto *volumeLayout = new QHBoxLayout();
+    volumeLayout->addWidget(new QLabel("Master Volume:", this));
+    volumeLayout->addWidget(m_masterVolume);
+    mainLayout->addLayout(volumeLayout);
+    mainLayout->addWidget(m_loadButton);
+//    setCentralWidget(controlWidget);
+
+    // Initial player (for single audio if no stems)
+    m_stemPlayers.append(new QMediaPlayer(this));
+    m_volumeSliders.append(new QSlider(Qt::Horizontal, this));
+    m_volumeSliders.last()->setRange(0, 100);
+    m_volumeSliders.last()->setValue(50);
+    m_stemLabels.append(new QLabel("Stem 1", this));
+    volumeLayout->addWidget(m_stemLabels.last());
+    volumeLayout->addWidget(m_volumeSliders.last());
+    connect(m_volumeSliders.last(), &QSlider::valueChanged, this, [=](int value) {
+        if (!m_stemPlayers.isEmpty()) m_stemPlayers.first()->setVolume(value);
+    });
+
+    connect(m_masterVolume, &QSlider::valueChanged, this, [=](int value) {
+        for (auto *player : m_stemPlayers) {
+            player->setVolume(value);
+        }
+
+    connect(m_openplaylistfolder, &QAction::triggered, this, [=]() {
+        openPlaylist();
+    });
+    connect(m_jazz, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/JGP1-jazz-guitar-practice.txt"));
+    });
+    connect(m_beatles, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/Beatles-playlist.txt"));
+    });
+    connect(m_msb1, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB1-playlist.txt"));
+    });
+    connect(m_msb2, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB2-playlist.txt"));
+    });
+    connect(m_msb3, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB3-playlist.txt"));
+    });
+    connect(m_msb4, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB4-playlist.txt"));
+    });
+    connect(m_msb5, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB5-playlist.txt"));
+    });
+    connect(m_playButton, &QAction::triggered, this, &MainWindow::playMedia);
+    connect(m_pauseButton, &QAction::triggered, this, &MainWindow::pauseMedia);
+    connect(m_stopButton, &QAction::triggered, this, &MainWindow::stopMedia);
+    connect(m_loopButton, &QAction::toggled, this, [this](bool checked) {
+        m_player->setLoops(checked ? -1 : 1);
+        if (checked) {
+            m_loopStartMs = -1;
+            m_loopEndMs = -1;
+            qDebug() << "[MainWindow] Full looping enabled";
+        } else {
+            qDebug() << "[MainWindow] Full looping disabled";
+        }
+    });
+    connect(m_loopButton, &QAction::toggled, this, &MainWindow::updateLoopIcon);
+    connect(m_loopStartButton, &QAction::triggered, this, &MainWindow::setLoopStart);
+    connect(m_loopEndButton, &QAction::triggered, this, &MainWindow::setLoopEnd);
+    connect(m_loopClearButton, &QAction::triggered, this, &MainWindow::clearLoop);
+    connect(m_rewindButton, &QAction::triggered, this, &MainWindow::rewind);
+    connect(m_forwardButton, &QAction::triggered, this, &MainWindow::fastForward);
+
+    connect(m_player, &QMediaPlayer::positionChanged, this, &MainWindow::checkLoopPosition);
+    connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithoutPlaying);
+    connect(m_playlistWidget, &PlaylistWidget::mediaSelected, this, &MainWindow::loadMedia);
+    connect(m_masterFader, &QSlider::valueChanged, this, [this](int value) {
+        m_audioOutput->setVolume(value / 100.0);
+        qDebug() << "[MainWindow] Master volume set to:" << value;
+    });
+
+    // progress slider bar
+    connect(m_progressSlider, &QSlider::sliderPressed, this, [this]() {
+        m_isSeeking = true;
+    });
+
+    connect(m_progressSlider, &QSlider::sliderReleased, this, [this]() {
+        if (m_player->duration() > 0) {
+            qint64 newPos = (m_progressSlider->value() * m_player->duration()) / 1000;
+            m_player->setPosition(newPos);
+        }
+        m_isSeeking = false;
+    });
+
+    connect(m_progressSlider, &QSlider::sliderMoved, this, [this](int value) {
+        qint64 pos = (value * m_player->duration()) / 1000;
+        m_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+    });
+
+    connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
+        if (!m_isSeeking && m_player->duration() > 0) {
+            m_progressSlider->setValue((pos * 1000) / m_player->duration());
+            m_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+            //qDebug() << "[MainWindow] positionChanged" << pos;
+        }
+    });
+
+    connect(m_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
+        m_durationLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(dur)).toString("m:ss"));
+        m_progressSlider->setEnabled(dur > 0);
+        qDebug() << "[MainWindow] positionChanged" << dur;
+    });
+
+    // original code
+    connect(audioGroup, &QActionGroup::triggered, this, &MainWindow::selectAudioMode);
+    connect(imageGroup, &QActionGroup::triggered, this, &MainWindow::selectImageType);
+    connect(m_player, &QMediaPlayer::errorOccurred, this, [](QMediaPlayer::Error error, const QString &errorString) {
+        qWarning() << "[MainWindow] Media error:" << error << errorString;
+    });
+
+    m_statusBar->showMessage("Ready");
+
+    setFocusPolicy(Qt::StrongFocus);
+});
+};    
+MainWindow::~MainWindow() {
+    if (m_videoWindow) delete m_videoWindow;
+    if (m_imageWindow) delete m_imageWindow;
+    delete m_player;
+    delete m_audioOutput;
+    delete m_controlBar;
+    delete m_playbar;
+    delete m_statusBar;
+    for (int i = 0; i < 7; ++i) delete m_faderLabels[i];
+    for (int i = 0; i < 6; ++i) delete m_stemFaders[i];
+    delete m_playlistWidget;
+}
+
+void MainWindow::keyPressEvent(QKeyEvent *event) {
+    if (event->isAutoRepeat()) {
+        event->ignore();
+        return;
+    }
+
+    switch (event->key()) {
+    case Qt::Key_A:
+    case Qt::Key_Z:
+    case Qt::Key_Space:
+        if (m_player) {
+            if (m_player->playbackState() == QMediaPlayer::PlayingState) {
+                m_player->pause();
+                qDebug() << "[MainWindow] Audio paused via" << event->text();
+            } else {
+                m_player->play();
+                qDebug() << "[MainWindow] Audio played via" << event->text();
+            }
+        }
+        break;
+    default:
+        QMainWindow::keyPressEvent(event); // Pass unhandled keys to parent
+        break;
+    }
+}
+
+void MainWindow::playMedia() {
+    qDebug() << "[MainWindow] Playing media";
+    if (m_player->error() == QMediaPlayer::NoError && m_player->mediaStatus() == QMediaPlayer::LoadedMedia) {
+        if (m_player->playbackState() != QMediaPlayer::PlayingState) {
+            m_player->play();
+            m_statusBar->showMessage("Playing: " + m_currentBaseName);
+            //            checkAndPlayCountIn();
+        } else {
+            qDebug() << "[MainWindow] Already playing";
+        }
+    } else {
+        qWarning() << "[MainWindow] Cannot play due to error or invalid state:" << m_player->errorString();
+        m_statusBar->showMessage("Error: Cannot play media - " + m_player->errorString());
+    }
+}
+
+void MainWindow::pauseMedia() {
+    qDebug() << "[MainWindow] Pausing media";
+    if (m_player->playbackState() == QMediaPlayer::PlayingState) {
+        m_player->pause();
+        m_statusBar->showMessage("Paused: " + m_currentBaseName);
+    } else {
+        qDebug() << "[MainWindow] Pause ignored: Not in playing state";
+    }
+}
+
+void MainWindow::stopMedia() {
+    qDebug() << "[MainWindow] Stopping media";
+    if (m_player->playbackState() != QMediaPlayer::StoppedState) {
+        m_player->stop();
+        m_statusBar->showMessage("Stopped: " + m_currentBaseName);
+    } else {
+        qDebug() << "[MainWindow] Stop ignored: Already stopped";
+    }
+}
+
+void MainWindow::setLoopStart() {
+    m_loopStartMs = m_player->position();
+    m_loopButton->setChecked(false);
+    qDebug() << "[MainWindow] Loop start set to:" << m_loopStartMs << "ms";
+}
+
+void MainWindow::setLoopEnd() {
+    qint64 end = m_player->position();
+    if (end > m_loopStartMs && m_loopStartMs != -1) {
+        m_loopEndMs = end;
+        m_loopButton->setChecked(false);
+        qDebug() << "[MainWindow] Loop end set to:" << m_loopEndMs << "ms";
+    } else {
+        qDebug() << "[MainWindow] Invalid loop end, ignored";
+    }
+}
+
+void MainWindow::clearLoop() {
+    m_loopStartMs = -1;
+    m_loopEndMs = -1;
+    qDebug() << "[MainWindow] Loop cleared";
+}
+
+void MainWindow::rewind() {
+    qint64 pos = m_player->position() - 5000;
+    m_player->setPosition(pos < 0 ? 0 : pos);
+    qDebug() << "[MainWindow] Rewind to:" << m_player->position() << "ms";
+}
+
+void MainWindow::fastForward() {
+    qint64 pos = m_player->position() + 5000;
+    qint64 duration = m_player->duration();
+    m_player->setPosition(pos > duration ? duration : pos);
+    qDebug() << "[MainWindow] Fast-forward to:" << m_player->position() << "ms";
+}
+
+void MainWindow::checkLoopPosition(qint64 position) {
+    if (m_loopStartMs != -1 && m_loopEndMs != -1 && position >= m_loopEndMs && !m_loopButton->isChecked()) {
+        m_player->setPosition(m_loopStartMs);
+    }
+}
+
+void MainWindow::updateLoopIcon(bool checked) {
+    m_loopButton->setIcon(QIcon(resolveAssetPath(checked ? "assets/icons/loop_on.png" : "assets/icons/loop_off.png")));
+}
+
+void MainWindow::selectAudioMode() {
+    QString audioPath;
+    if (m_audioFull->isChecked()) {
+        qDebug() << "[MainWindow] Audio mode: Full track";
+        audioPath = m_currentAudioPath;
+    } else if (m_audioBkg->isChecked()) {
+        qDebug() << "[MainWindow] Audio mode: Backing track";
+        audioPath = m_currentAudioPath;
+        audioPath.replace(QRegularExpression("_lesn\\."), "_bkg.");
+        audioPath.replace(QRegularExpression("_jam\\."), "_bkg.");
+        audioPath.replace(QRegularExpression("\\[.*\\]\\."), "_bkg.");
+    } else if (m_audioSplit->isChecked()) {
+        qDebug() << "[MainWindow] Audio mode: Split stereo";
+        audioPath = m_currentAudioPath;
+        audioPath.replace(QRegularExpression("_lesn\\."), "_splitstereo.");
+        audioPath.replace(QRegularExpression("_jam\\."), "_splitstereo.");
+        audioPath.replace(QRegularExpression("\\[.*\\]\\."), "_splitstereo.");
+    } else if (m_audio90pc->isChecked()) {
+        qDebug() << "[MainWindow] Audio mode: 90% speed";
+        audioPath = m_currentAudioPath;
+        audioPath.replace(QRegularExpression("_lesn\\."), "_90pc.");
+        audioPath.replace(QRegularExpression("_jam\\."), "_90pc.");
+        audioPath.replace(QRegularExpression("\\[.*\\]\\."), "_90pc.");
+    }
+
+    if (QFile::exists(resolveAssetPath(audioPath))) {
+        m_currentAudioPath = audioPath;
+        loadMedia(audioPath, m_currentVideoPath, "", m_currentAssetPaths);
+    } else {
+        qDebug() << "[MainWindow] Audio mode file not found:" << audioPath;
+        m_statusBar->showMessage("Error: Audio mode file not found");
+        m_audioFull->setChecked(true);
+    }
+    updateFileInfo(m_currentAudioPath.isEmpty() ? m_currentVideoPath : m_currentAudioPath, audioPath, m_currentAssetPaths);
+}
+
+void MainWindow::selectImageType() {
+    QString imagePath = m_currentImagePath; // Start with default image
+    qDebug() << "[MainWindow] Initial imagePath:" << imagePath;
+
+    if (m_imageLeadsheet->isChecked() && !m_currentAssetPaths.isEmpty()) {
+        for (const QString &assetPath : m_currentAssetPaths) {
+            if (assetPath.contains("_leadsheet")) {
+                imagePath = assetPath;
+                break;
+            }
+        }
+    } else if (m_imageChordsheet->isChecked() && !m_currentAssetPaths.isEmpty()) {
+        for (const QString &assetPath : m_currentAssetPaths) {
+            if (assetPath.contains("_chordsheet")) {
+                imagePath = assetPath;
+                break;
+            }
+        }
+    } else if (m_imageGuidetones->isChecked() && !m_currentAssetPaths.isEmpty()) {
+        for (const QString &assetPath : m_currentAssetPaths) {
+            if (assetPath.contains("_guidetones")) {
+                imagePath = assetPath;
+                break;
+            }
+        }
+    } else if (m_imageScalepatterns->isChecked() && !m_currentAssetPaths.isEmpty()) {
+        for (const QString &assetPath : m_currentAssetPaths) {
+            if (assetPath.contains("_scalepatterns")) {
+                imagePath = assetPath;
+                break;
+            }
+        }
+    }
+
+    if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
+        if (m_imageWindow) {
+            m_imageWindow->close();
+            delete m_imageWindow;
+            m_imageWindow = nullptr;
+        }
+        openImageWindow(resolveAssetPath(imagePath));
+    } else {
+        qDebug() << "[MainWindow] No valid image found for:" << imagePath;
+        m_statusBar->showMessage("Error: Image not found");
+        if (m_imageWindow) {
+            m_imageWindow->close();
+            delete m_imageWindow;
+            m_imageWindow = nullptr;
+        }
+    }
+}
+
+void MainWindow::openPlaylist() {
+    QString filePath = QFileDialog::getOpenFileName(this, "Open Playlist", resolveAssetPath("assets/playlists"), "Playlist Files (*.txt)");
+    if (!filePath.isEmpty()) {
+        m_playlistWidget->loadPlaylist(filePath);
+        qDebug() << "[MainWindow] Opened playlist:" << filePath;
+    }
+}
+
+void MainWindow::createMenus() {
+    QMenu *fileMenu = menuBar()->addMenu(tr("&File"));
+    QAction *openAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/playlist.png")), tr("&Open Playlist"), this, &MainWindow::openPlaylist);
+    QAction *exitAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/exit.png")), tr("E&xit"), this, &MainWindow::close);
+
+    QMenu *settingsMenu = menuBar()->addMenu(tr("&Settings"));
+    QAction *prefsAction = settingsMenu->addAction(QIcon(resolveAssetPath("assets/icons/settings.png")), tr("&Preferences"), this, []() {
+        qDebug() << "[MainWindow] Preferences clicked";
+    });
+    QAction *themesAction = settingsMenu->addAction(QIcon(resolveAssetPath("assets/icons/themes.png")), tr("&Themes"), this, []() {
+        qDebug() << "[MainWindow] Themes clicked";
+    });
+
+    QMenu *helpMenu = menuBar()->addMenu(tr("&Help"));
+    QAction *helpAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/help.png")), tr("Help"), this, []() {
+        qDebug() << "[MainWindow] Help clicked";
+    });
+    QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
+        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.8\nA multimedia player for musicians.");
+    });
+}
+
+void MainWindow::openVideoWindow(const QString &videoPath) {
+    if (m_videoWindow) {
+        m_videoWindow->close();
+        delete m_videoWindow;
+    }
+
+    m_videoWindow = new VideoWindow(this);
+    m_videoWindow->setWindowTitle("Video: " + QFileInfo(videoPath).fileName());
+    m_videoWindow->setMedia(QUrl::fromLocalFile(videoPath));
+    m_videoWindow->show();
+}
+
+void MainWindow::openImageWindow(const QString &imagePath) {
+    if (m_imageWindow) {
+        m_imageWindow->close();
+        delete m_imageWindow;
+        m_imageWindow = nullptr;
+    }
+    m_imageWindow = new ImageWindow(imagePath); // No parent to ensure independent window
+    m_imageWindow->setWindowTitle("Image: " + QFileInfo(imagePath).fileName());
+
+    QImage img(resolveAssetPath(imagePath));
+    if (img.width() > img.height()) {
+        m_imageWindow->setGeometry(300, 600, 800, 600); // Landscape
+    } else {
+        m_imageWindow->setGeometry(1100, 100, 720, 1000); // Portrait
+    }
+    if (!m_imageWindow->loadImage()) {
+        qWarning() << "[MainWindow] Failed to load image in ImageWindow:" << imagePath;
+        delete m_imageWindow;
+        m_imageWindow = nullptr;
+        return;
+    }
+    m_imageWindow->setAttribute(Qt::WA_DeleteOnClose);
+    connect(m_imageWindow, &QObject::destroyed, this, &MainWindow::resetImageWindow);
+    m_imageWindow->show();
+}
+
+void MainWindow::resetVideoWindow() {
+    m_videoWindow = nullptr;
+    qDebug() << "[MainWindow] Video window reset";
+}
+
+void MainWindow::resetImageWindow() {
+    m_imageWindow = nullptr;
+    qDebug() << "[MainWindow] Image window reset";
+}
+
+void MainWindow::updateFileInfo(const QString &filePath, const QString &audioPath, const QStringList &assetPaths) {
+
+    m_fileInfoList->clear();
+    QFileInfo fileInfo(resolveAssetPath(filePath));
+    //    m_fileInfoList->addItem("Name: " + fileInfo.baseName());
+    //    m_fileInfoList->addItem("Type: " + fileInfo.suffix().toUpper());
+    if (!audioPath.isEmpty()) {
+        m_fileInfoList->addItem("🎶 Audio: " + QFileInfo(audioPath).fileName());
+    }
+    if (!assetPaths.isEmpty()) {
+        for (const QString &assetPath : assetPaths) {
+            m_fileInfoList->addItem("🖼️Image: " + QFileInfo(assetPath).fileName());
+        }
+    }
+    if (fileInfo.suffix().toLower() == "mp3" || fileInfo.suffix().toLower() == "mp4") {
+        QMediaPlayer tempPlayer;
+        tempPlayer.setSource(QUrl::fromLocalFile(resolveAssetPath(filePath)));
+        connect(&tempPlayer, &QMediaPlayer::durationChanged, this, [this](qint64 duration) {
+            int seconds = duration / 1000;
+            m_fileInfoList->addItem(QString("Duration: %1:%2").arg(seconds / 60).arg(seconds % 60, 2, 10, QChar('0')));
+        });
+    }
+}
+
+void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {
+    static QTimer debounceTimer;
+    if (debounceTimer.isActive()) {
+        qDebug() << "[MainWindow] Debouncing loadMedia call";
+        return;
+    }
+    debounceTimer.setSingleShot(true);
+    debounceTimer.start(300);
+
+    m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
+    qDebug() << "[MainWindow] Loading media - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
+
+    QString resolvedAudioPath = resolveAssetPath(audioPath);
+    QString resolvedVideoPath = resolveAssetPath(videoPath);
+
+    if (audioPath != m_currentAudioPath || m_player->source().toString() != QUrl::fromLocalFile(resolvedAudioPath).toString()) {
+        m_player->stop();
+        m_player->setSource(QUrl());
+        m_currentAudioPath = audioPath;
+
+        if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
+            m_videoWindow->close();
+            delete m_videoWindow;
+            m_videoWindow = nullptr;
+        }
+        if (m_imageWindow) {
+            m_imageWindow->close();
+            delete m_imageWindow;
+            m_imageWindow = nullptr;
+        }
+
+        if (!audioPath.isEmpty()) {
+            qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
+            m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
+            QTimer::singleShot(100, this, [this]() {
+                if (m_player->error() == QMediaPlayer::NoError && m_player->mediaStatus() == QMediaPlayer::LoadedMedia) {
+                    m_player->play();
+                } else {
+                    qWarning() << "[MainWindow] Audio error after setSource:" << m_player->errorString();
+                    m_statusBar->showMessage("Error: Audio unplayable - " + m_player->errorString());
+                }
+            });
+        }
+    } else {
+        qDebug() << "[MainWindow] Audio source unchanged, skipping setSource";
+        if (m_player->playbackState() != QMediaPlayer::PlayingState) {
+            m_player->play();
+        }
+    }
+
+    if (!videoPath.isEmpty() && videoPath != m_currentVideoPath) {
+        qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
+        m_currentVideoPath = videoPath;
+        openVideoWindow(resolvedVideoPath);
+        QTimer::singleShot(200, this, [this]() {
+            if (m_videoWindow && !m_videoWindow->isHidden()) {
+                m_videoWindow->play();
+            }
+        });
+    }
+
+    if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
+        qDebug() << "[MainWindow] Creating image window for:" << imagePath;
+        openImageWindow(resolveAssetPath(imagePath));
+    } else if (!assetPaths.isEmpty()) {
+        for (const QString &assetPath : assetPaths) {
+            if (assetPath.endsWith(".png") || assetPath.endsWith(".jpg")) {
+                qDebug() << "[MainWindow] Creating image window for:" << assetPath;
+                openImageWindow(resolveAssetPath(assetPath));
+                break;
+            }
+        }
+    }
+
+    m_currentAssetPaths = assetPaths;
+    updateFileInfo(audioPath.isEmpty() ? videoPath : audioPath, audioPath, assetPaths);
+    m_statusBar->showMessage("Playing: " + m_currentBaseName);
+}
+
+void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {
+    static QTimer debounceTimer;
+    if (debounceTimer.isActive()) {
+        qDebug() << "[MainWindow] Debouncing loadMediaWithoutPlaying call";
+        return;
+    }
+    debounceTimer.setSingleShot(true);
+    debounceTimer.start(300);
+
+    QString newBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
+    qDebug() << "[MainWindow] Loading media without playing - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
+
+    if (m_currentBaseName == newBaseName && m_videoWindow && !m_videoWindow->isHidden() && m_imageWindow && !m_imageWindow->isHidden()) {
+        qDebug() << "[MainWindow] Same media already loaded, skipping reload";
+        return;
+    }
+
+    m_currentBaseName = newBaseName;
+
+    QString resolvedAudioPath = resolveAssetPath(audioPath);
+    QString resolvedVideoPath = resolveAssetPath(videoPath);
+
+    if (audioPath != m_currentAudioPath || m_player->source().toString() != QUrl::fromLocalFile(resolvedAudioPath).toString()) {
+        m_player->stop();
+        m_player->setSource(QUrl());
+        m_currentAudioPath = audioPath;
+
+        if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
+            m_videoWindow->close();
+            delete m_videoWindow;
+            m_videoWindow = nullptr;
+        }
+        if (m_imageWindow) {
+            m_imageWindow->close();
+            delete m_imageWindow;
+            m_imageWindow = nullptr;
+        }
+
+        if (!audioPath.isEmpty()) {
+            qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
+            m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
+        }
+
+        if (!videoPath.isEmpty() && videoPath != m_currentVideoPath) {
+            qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
+            m_currentVideoPath = videoPath;
+            openVideoWindow(resolvedVideoPath);
+        }
+
+        if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
+            qDebug() << "[MainWindow] Creating image window for:" << imagePath;
+            openImageWindow(resolveAssetPath(imagePath));
+        } else if (!assetPaths.isEmpty()) {
+            for (const QString &assetPath : assetPaths) {
+                if (assetPath.endsWith(".png") || assetPath.endsWith(".jpg")) {
+                    qDebug() << "[MainWindow] Creating image window for:" << assetPath;
+                    openImageWindow(resolveAssetPath(assetPath));
+                    break;
+                }
+            }
+        } else {
+            qDebug() << "[MainWindow] No assets provided for image loading";
+        }
+    } else {
+        qDebug() << "[MainWindow] Audio source unchanged, skipping setSource";
+    }
+
+    m_currentAssetPaths = assetPaths;
+    updateFileInfo(audioPath.isEmpty() ? videoPath : audioPath, audioPath, assetPaths);
+    m_statusBar->showMessage("Ready: " + m_currentBaseName);
+}
+" --> many thanks...

@@ -1,0 +1,114 @@
+#ifndef MAINWINDOW_H
+#define MAINWINDOW_H
+
+#include "playlistwidget.h"
+#include "videowindow.h"
+#include "imagewindow.h"
+#include <QMainWindow>
+#include <QMediaPlayer>
+#include <QList>
+#include <QSlider>
+#include <QLabel>
+#include <QAction>
+#include <QAudioOutput>
+#include <qdialog.h>
+#include <qlistwidget.h>
+
+class MainWindow : public QMainWindow {
+    Q_OBJECT
+
+public:
+    explicit MainWindow(QWidget *parent = nullptr);
+    ~MainWindow();
+
+protected:
+    void keyPressEvent(QKeyEvent *event) override;
+
+private slots:
+    void playMedia();
+    void pauseMedia();
+    void stopMedia();
+    void setLoopStart();
+    void setLoopEnd();
+    void clearLoop();
+    void rewind();
+    void fastForward();
+    void checkLoopPosition(qint64 position);
+    void updateLoopIcon(bool checked);
+    void selectAudioMode();
+    void selectImageType();
+    void openPlaylist();
+    void loadStems();
+
+private:
+    void createMenus();
+    void openVideoWindow(const QString &videoPath);
+    void openImageWindow(const QString &imagePath);
+    void resetVideoWindow();
+    void resetImageWindow();
+    void updateFileInfo(const QString &filePath, const QString &audioPath, const QStringList &assetPaths);
+    void loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
+    void loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
+    void togglePlayback();
+
+    QMediaPlayer *m_player = nullptr;
+    QAudioOutput *m_audioOutput = nullptr;
+    VideoWindow *m_videoWindow = nullptr;
+    ImageWindow *m_imageWindow = nullptr;
+    QList<QMediaPlayer*> m_stemPlayers;
+    QList<QAudioOutput*> m_stemAudioOutputs;
+    QList<QSlider*> m_volumeSliders; // For stem faders
+    QLabel *m_faderLabels[7] = {nullptr}; // 0: Master, 1-6: Stems
+    QSlider *m_stemFaders[6] = {nullptr}; // Existing faders for stems
+    QToolBar *m_controlBar = nullptr;
+    QToolBar *m_playbar = nullptr;
+    QStatusBar *m_statusBar = nullptr;
+    QSlider *m_progressSlider = nullptr;
+    QLabel *m_elapsedLabel = nullptr;
+    QLabel *m_durationLabel = nullptr;
+    QListWidget *m_fileInfoList = nullptr;
+    PlaylistWidget *m_playlistWidget = nullptr;
+    QAction *m_rewindButton = nullptr;
+    QAction *m_forwardButton = nullptr;
+    QAction *m_playButton = nullptr;
+    QAction *m_pauseButton = nullptr;
+    QAction *m_stopButton = nullptr;
+    QAction *m_loopButton = nullptr;
+    QAction *m_loopStartButton = nullptr;
+    QAction *m_loopEndButton = nullptr;
+    QAction *m_loopClearButton = nullptr;
+    QAction *m_openplaylistfolder = nullptr;
+    QAction *m_jazz = nullptr;
+    QAction *m_beatles = nullptr;
+    QAction *m_msb1 = nullptr;
+    QAction *m_msb2 = nullptr;
+    QAction *m_msb3 = nullptr;
+    QAction *m_msb4 = nullptr;
+    QAction *m_msb5 = nullptr;
+    QAction *m_settings = nullptr;
+    QAction *m_audioFull = nullptr;
+    QAction *m_audioBkg = nullptr;
+    QAction *m_audioSplit = nullptr;
+    QAction *m_audio90pc = nullptr;
+    QAction *m_imageStandard = nullptr;
+    QAction *m_imageLeadsheet = nullptr;
+    QAction *m_imageChordsheet = nullptr;
+    QAction *m_imageGuidetones = nullptr;
+    QAction *m_imageScalepatterns = nullptr;
+    QPushButton *m_loadButton = nullptr;
+    QSlider *m_masterFader = nullptr;
+    bool m_isSeeking = false;
+    qint64 m_loopStartMs = -1;
+    qint64 m_loopEndMs = -1;
+    QString m_currentBaseName = "";
+    QString m_currentAudioPath = "";
+    QString m_currentVideoPath = "";
+    QString m_currentImagePath;
+    QStringList m_currentAssetPaths;
+    enum class AudioMode { Full, Backing, Split, NinetyPercent, Stems };
+    AudioMode m_currentMode = AudioMode::Full;
+
+    void updateStemFaders(bool enable);
+};
+
+#endif // MAINWINDOW_H

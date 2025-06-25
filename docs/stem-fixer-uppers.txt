@@ -1,0 +1,29 @@
+
+
+Real issues to be fixed
+=================================
+1) volume control should be added in next to the 'greyed out' master/steroe track volume control.
+
+2) the pushbutton is *great* for testing, but should both a menu File -> Open stems, and a "Stems" toolbar button.
+
+3) ui issue - trackname are too long, and stretching the UI does look good.
+   maybe keep the 'labels' as 'bass', 'drums' etc. and put the
+   filenames - exactly as they - into the fileInfolist widget (that's what its for :-) 
+
+   e.g. 
+      🎶 Stems track title - "Rory Gallagher - Bad Penny (Live At Montreux) [Dm 118 bpm]"
+      bass icon - bass.wav
+      drums icon - drums.wav
+      guitar icon - guitar.wav
+      vocal icon - vocals.wav
+            =======>>>>in this case there's only 4 stems, the last 2 faders could be left greyed out, based on no files found??
+      piano icon - piano.wav
+      orchestra icon - other.wav
+
+Notes on filenames.
+1) stem folder with bass.wav, drums.wav, etc. is common, so use the label *or* use the stem folder 
+   name with an "_bass" suffix as either .wav or mp3
+
+
+
+

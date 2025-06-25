@@ -1,0 +1,109 @@
+// In videowindow.h
+private:
+    QToolBar *vw_playbar;
+    QSlider *vw_progressSlider;
+    QLabel *vw_elapsedLabel;
+    QLabel *vw_durationLabel;
+    QAction *vw_playAction;
+    QAction *vw_pauseAction;
+    QAction *vw_stopAction;
+    QAction *vw_loopAction;
+    bool vw_isSeeking;
+    QMediaPlayer *vw_player; // VideoWindow player with audio
+
+
+
+// In videowindow.cpp constructor
+VideoWindow::VideoWindow(QWidget *parent) : QWidget(parent), vw_player(new QMediaPlayer(this)), vw_isSeeking(false) {
+
+    vw_playbar = new QToolBar(this);
+    vw_playbar->setIconSize(QSize(16, 16));
+    vw_playAction = new QAction(QIcon(resolveAssetPath("assets/icons/play.png")), "Play Video", this);
+    vw_pauseAction = new QAction(QIcon(resolveAssetPath("assets/icons/pause.png")), "Pause Video", this);
+    vw_stopAction = new QAction(QIcon(resolveAssetPath("assets/icons/stop.png")), "Stop Video", this);
+    vw_loopAction = new QAction(QIcon(resolveAssetPath("assets/icons/loop_off.png")), "Loop Video", this);
+    vw_loopAction->setCheckable(true);
+    vw_playbar->addAction(vw_playAction);
+    vw_playbar->addAction(vw_pauseAction);
+    vw_playbar->addAction(vw_stopAction);
+    vw_playbar->addAction(vw_loopAction);
+    vw_playbar->addSeparator();
+
+    vw_elapsedLabel = new QLabel("0:00", this);
+    vw_progressSlider = new QSlider(Qt::Horizontal, this);
+    vw_progressSlider->setRange(0, 1000);
+    vw_progressSlider->setFixedWidth(200);
+    vw_progressSlider->setEnabled(false);
+    vw_durationLabel = new QLabel("0:00", this);
+
+    vw_progressSlider->setStyleSheet(
+        "QSlider::groove:horizontal { background: #333; height: 4px; border-radius: 2px; }"
+        "QSlider::handle:horizontal { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #66f, stop:1 #44d); 
+                             border: 1px solid #222; width: 12px; height: 12px; border-radius: 6px; margin: -4px 0; }"
+        "QSlider::handle:horizontal:hover { background: qlineargradient(x1:0, y1:0, x2:1, y2:1, stop:0 #88f, stop:1 #66d); }"
+    );
+    vw_elapsedLabel->setStyleSheet("color: #ccc;");
+    vw_durationLabel->setStyleSheet("color: #ccc;");
+
+    vw_elapsedLabel->setFixedWidth(40);
+    vw_durationLabel->setFixedWidth(40);
+    vw_progressSlider->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
+
+    auto *progressWidget = new QWidget(this);
+    auto *progressLayout = new QHBoxLayout(progressWidget);
+    progressLayout->setContentsMargins(0, 0, 0, 0);
+    progressLayout->setSpacing(4);
+    progressLayout->addWidget(vw_elapsedLabel);
+    progressLayout->addWidget(vw_progressSlider);
+    progressLayout->addWidget(vw_durationLabel);
+    progressLayout->addStretch(1);
+    vw_playbar->addWidget(progressWidget);
+
+    QVBoxLayout *mainLayout = new QVBoxLayout(this);
+    mainLayout->addWidget(vw_playbar);
+    vw_player->setVideoOutput(new QVideoWidget(this));
+    mainLayout->addWidget(qobject_cast<QVideoWidget*>(vw_player->videoOutput()));
+    setLayout(mainLayout);
+
+    connect(vw_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
+        vw_progressSlider->setRange(0, int(dur));
+        vw_durationLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(dur)).toString("m:ss"));
+        vw_progressSlider->setEnabled(dur > 0);
+    });
+    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
+        if (!vw_isSeeking && vw_player->duration() > 0) {
+            vw_progressSlider->setValue((pos * 1000) / vw_player->duration());
+            vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+        }
+    });
+    connect(vw_progressSlider, &QSlider::sliderPressed, this, [this]() { vw_isSeeking = true; });
+    connect(vw_progressSlider, &QSlider::sliderReleased, this, [this]() {
+        if (vw_player->duration() > 0) {
+            qint64 newPos = (vw_progressSlider->value() * vw_player->duration()) / 1000; // Fixed scaling
+            vw_player->setPosition(newPos);
+        }
+        vw_isSeeking = false;
+    });
+    connect(vw_progressSlider, &QSlider::sliderMoved, this, [this](int value) {
+        if (vw_player->duration() > 0) {
+            qint64 pos = (value * vw_player->duration()) / 1000; // Fixed scaling
+            vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+        }
+    });
+    connect(vw_loopAction, &QAction::toggled, this, [this](bool checked) {
+        vw_player->setLoops(checked ? -1 : 1);
+        qDebug() << "[VideoWindow] Loop toggled to:" << (checked ? "Infinite" : "Once");
+    });
+    connect(vw_playAction, &QAction::triggered, vw_player, &QMediaPlayer::play);
+    connect(vw_pauseAction, &QAction::triggered, vw_player, &QMediaPlayer::pause);
+    connect(vw_stopAction, &QAction::triggered, vw_player, &QMediaPlayer::stop);
+}
+
+void VideoWindow::setVideo(const QString &videoPath) {
+    vw_player->setSource(QUrl::fromLocalFile(videoPath));
+    qint64 duration = vw_player->duration();
+    vw_progressSlider->setRange(0, int(duration));
+    vw_durationLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(duration)).toString("m:ss"));
+    vw_progressSlider->setEnabled(duration > 0);
+}
+

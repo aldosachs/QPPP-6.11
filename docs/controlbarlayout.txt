@@ -1,0 +1,10 @@
+
+
+
+
+| [controls][controls][controls]|  [elapsed][slider][duration] | [volume slider] | labels only vol 0 10 + (spacer here --////--|
+|-------------------------------|------------------------------|-----------------|---------------------------------------////--|
+|  anchored left                | both sliders are anchored, left of the controls| should only be variable space??       ////  |
+
+
+
