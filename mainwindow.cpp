@@ -1065,13 +1065,18 @@ void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, c
                 qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
                 m_currentVideoPath = videoPath;
                 openVideoWindow(resolvedVideoPath);
-                // Attempt play after a short delay to ensure media is loaded
-                QTimer::singleShot(500, this, [this, resolvedVideoPath]() {
-                    if (m_videoWindow && (m_videoWindow->mediaStatus() == QMediaPlayer::LoadedMedia || m_videoWindow->mediaStatus() == QMediaPlayer::BufferedMedia)) {
-                        qDebug() << "[MainWindow] Playing video after load check:" << resolvedVideoPath;
-                        m_videoWindow->play();
-                    } else {
-                        qWarning() << "[MainWindow] Video not ready, status:" << m_videoWindow->mediaStatus();
+                // Attempt play with increased delay and error handling
+                QTimer::singleShot(1000, this, [this, resolvedVideoPath]() {
+                    if (m_videoWindow) {
+                        QMediaPlayer::MediaStatus status = m_videoWindow->mediaStatus();
+                        qDebug() << "[MainWindow] Video status after 1000ms:" << status;
+                        if (status == QMediaPlayer::LoadedMedia || status == QMediaPlayer::BufferedMedia) {
+                            qDebug() << "[MainWindow] Playing video after load check:" << resolvedVideoPath;
+                            m_videoWindow->play();
+                        } else if (status == QMediaPlayer::InvalidMedia) {
+                            qWarning() << "[MainWindow] Video failed to load, error:" << m_videoWindow->vw_player->errorString();
+                            m_statusBar->showMessage("Error: Video failed to load - " + m_videoWindow->vw_player->errorString());
+                        }
                     }
                 });
             }
