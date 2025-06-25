@@ -106,119 +106,11 @@ void PlaylistWidget::updateTabStyles() {
     }
 }
 
-/* void PlaylistWidget::updateTabStyles() {
-    m_tabWidget->setStyleSheet(
-        "QTabBar::tab {"
-        "   background-color: black;"
-        "   color: green;"
-        "   padding: 1px;"
-        "   max-width: 150px;"
-        "   width:  130px;"
-        "   font-family: Calibri;"
-        "   font-size: 10pt;"
-        "}"
-        "QTabBar::tab:selected {"
-        "   padding: 1px;"
-        "   background-color: #303030;"
-        "   color: lightgreen;"
-        "   font-weight: bold;"
-        "}"
-        "QTabBar::tab:!selected {"
-        "   padding: 1px;"
-        "   background-color: #201020;"
-        "   color: green;"
-        "}"
-        );
-    for (int i = 0; i < m_selectionList->count(); ++i) {
-        QListWidgetItem *item = m_selectionList->item(i);
-        item->setSizeHint(QSize(150, 20)); // size hint
-    }
-
-} */
-
-void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
-    m_selectionList->clear(); // Reset the list
-    QFileInfo fileInfo(mediaPath);
-    QString baseName = fileInfo.completeBaseName(); // e.g., "Take five - Paul Desmond" or "JGP 1.3 Impressions[215bpm]_backing"
-    QString folderPath = fileInfo.absolutePath();  // e.g., "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Take five"
-    QString relativePath = folderPath.mid(folderPath.indexOf("assets/playlists/pieces/")); // Extract relative path from base
-    QString loopFilePath = resolveAssetPath(relativePath + "/" + baseName + ".loops.json");
-    qDebug() << "[PlaylistWidget] Loading loop data from:" << loopFilePath;
-
-    if (QFile::exists(loopFilePath)) {
-        QFile loopFile(loopFilePath);
-        if (loopFile.open(QIODevice::ReadOnly)) {
-            QByteArray data = loopFile.readAll();
-            loopFile.close();
-
-            QJsonDocument doc = QJsonDocument::fromJson(data);
-            if (!doc.isNull() && doc.isObject()) {
-                QJsonObject jsonObj = doc.object();
-                QString loadedPieceName = jsonObj["piece_name"].toString();
-                if (loadedPieceName == baseName) {
-                    QJsonArray loops = jsonObj["loops"].toArray();
-                    for (const QJsonValue &loopValue : loops) {
-                        QJsonObject loopObj = loopValue.toObject();
-                        QString loopId = loopObj["loop_id"].toString();
-                        QString description = loopObj["loop_description"].toString();
-                        QString itemText = description + " (ID: " + loopId + ")";
-                        QListWidgetItem *item = new QListWidgetItem(itemText, m_selectionList);
-                        item->setData(Qt::UserRole, loopObj); // Store QJsonObject in the item
-                        qDebug() << "[PlaylistWidget] Added loop item:" << itemText;
-                    }
-                }
-            }
-        }
-    }
-}
-
-void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
-    static QTimer debounceTimer;
-    if (debounceTimer.isActive()) {
-        qDebug() << "[PlaylistWidget] Debouncing handleLoopSelection";
-        return;
-    }
-    debounceTimer.setSingleShot(true);
-    debounceTimer.start(300); // 300ms debounce
-
-    qDebug() << "[PlaylistWidget] handleLoopSelection triggered for item:" << item->text();
-    QVariant data = item->data(Qt::UserRole);
-    if (data.isValid() && data.canConvert<QJsonObject>()) {
-        QJsonObject loopObj = data.toJsonObject();
-        qint64 startTime = loopObj["loop_start_time"].toInt();
-        qint64 endTime = loopObj["loop_end_time"].toInt();
-        emit loopSelected(startTime, endTime);        
-        qDebug() << "[PlaylistWidget] Selected loop:" << startTime << "-" << endTime;
-    } else {
-        qDebug() << "[PlaylistWidget] Invalid data for item:" << item->text();
-    }
-}
-
-/* void PlaylistWidget::loadPlaylist(const QString &filePath) {
+void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     m_selectionList->clear(); // Clear preset loops tab
     m_tabWidget->setCurrentIndex(0); // Focus "Playlist Pieces" tab (index 0)
-    QFile file(filePath);
-    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        QTextStream in(&file);
-        int loopCount = 0;
-        while (!in.atEnd()) {
-            QString line = in.readLine().trimmed();
-            if (!line.isEmpty()) {
-                m_listWidget->addItem(line); // Populate playlist pieces
-                if (line.contains("loop")) loopCount++; // Crude count, refine as needed
-            }
-        }
-        file.close();
-        // Update preset loops tab title
-        QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
-        m_tabWidget->setTabText(1, tabText); // Index 1 for Preset Loops
-        updateTabStyles();
-        emit playlistLoaded(); // Signal MainWindow
-    }
-} */
-
-void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     m_listWidget->clear();
+
     QFile file(playlistPath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
         qWarning() << "[PlaylistWidget] Failed to open playlist:" << playlistPath;
@@ -249,9 +141,79 @@ void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
 
         QListWidgetItem *item = new QListWidgetItem(fileName, m_listWidget);
         item->setData(Qt::UserRole, piecePath);
+        // No loop count here—handled by updatePresetLoops
     }
     file.close();
+    // Trigger preset loop update for the first item (or all if needed)
+    if (m_listWidget->count() > 0) {
+        QString firstPiecePath = m_listWidget->item(0)->data(Qt::UserRole).toString();
+        updatePresetLoops(firstPiecePath); // Update loops for the first piece
+    }
     updateTabStyles();
+    emit playlistLoaded(); // Signal MainWindow
+}
+
+void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
+    m_selectionList->clear(); // Reset the list
+    QFileInfo fileInfo(mediaPath);
+    QString baseName = fileInfo.completeBaseName(); // e.g., "Take five - Paul Desmond"
+    QString folderPath = fileInfo.absolutePath();  // e.g., "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Take five"
+    QString relativePath = folderPath.mid(folderPath.indexOf("assets/playlists/pieces/")); // Extract relative path from base
+    QString loopFilePath = resolveAssetPath(relativePath + "/" + baseName + ".loops.json");
+    qDebug() << "[PlaylistWidget] Loading loop data from:" << loopFilePath;
+
+    int loopCount = 0;
+    if (QFile::exists(loopFilePath)) {
+        QFile loopFile(loopFilePath);
+        if (loopFile.open(QIODevice::ReadOnly)) {
+            QByteArray data = loopFile.readAll();
+            loopFile.close();
+
+            QJsonDocument doc = QJsonDocument::fromJson(data);
+            if (!doc.isNull() && doc.isObject()) {
+                QJsonObject jsonObj = doc.object();
+                QString loadedPieceName = jsonObj["piece_name"].toString();
+                if (loadedPieceName == baseName) {
+                    QJsonArray loops = jsonObj["loops"].toArray();
+                    for (const QJsonValue &loopValue : loops) {
+                        QJsonObject loopObj = loopValue.toObject();
+                        QString loopId = loopObj["loop_id"].toString();
+                        QString description = loopObj["loop_description"].toString();
+                        QString itemText = description + " (ID: " + loopId + ")";
+                        QListWidgetItem *item = new QListWidgetItem(itemText, m_selectionList);
+                        item->setData(Qt::UserRole, loopObj); // Store QJsonObject in the item
+                        qDebug() << "[PlaylistWidget] Added loop item:" << itemText;
+                        loopCount++; // Increment for each valid loop
+                    }
+                }
+            }
+        }
+    }
+    // Update tab title with actual loop count
+    QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+    m_tabWidget->setTabText(1, tabText); // Index 1 for Preset Loops
+}
+
+void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
+    static QTimer debounceTimer;
+    if (debounceTimer.isActive()) {
+        qDebug() << "[PlaylistWidget] Debouncing handleLoopSelection";
+        return;
+    }
+    debounceTimer.setSingleShot(true);
+    debounceTimer.start(300); // 300ms debounce
+
+    qDebug() << "[PlaylistWidget] handleLoopSelection triggered for item:" << item->text();
+    QVariant data = item->data(Qt::UserRole);
+    if (data.isValid() && data.canConvert<QJsonObject>()) {
+        QJsonObject loopObj = data.toJsonObject();
+        qint64 startTime = loopObj["loop_start_time"].toInt();
+        qint64 endTime = loopObj["loop_end_time"].toInt();
+        emit loopSelected(startTime, endTime);
+        qDebug() << "[PlaylistWidget] Selected loop:" << startTime << "-" << endTime;
+    } else {
+        qDebug() << "[PlaylistWidget] Invalid data for item:" << item->text();
+    }
 }
 
 void PlaylistWidget::loadPlaylistFromFile(const QString &playlistPath) {

@@ -1003,6 +1003,8 @@ void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, c
     m_stemPlayers.clear();
     m_stemAudioOutputs.clear();
     updateStemFaders(false);
+    // Update file info with loop message
+    m_fileInfoList->clear();
 
     if (m_currentMode != AudioMode::Stems) {
         if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
