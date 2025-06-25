@@ -68,12 +68,73 @@ void PlaylistWidget::updateTabStyles() {
         "   color: green;"
         "}"
         );
+    m_listWidget->setStyleSheet(
+        "QListWidget::item {"
+        "    max-width: 150px;"
+        "    padding: 2px;"
+        "    font-size: 10px;"
+        "}"
+        "QListWidget::item:selected {"
+        "    background-color: #3399cc;"
+        "    color: white;"
+        "}"
+        "QListWidget::item:!selected {"
+        "    background-color: #f0f0f0;"
+        "    color: black;"
+        "}"
+        );
+    m_selectionList->setStyleSheet(
+        "QListWidget::item {"
+        "    max-width: 150px;"
+        "    padding: 2px;"
+        "    font-size: 10px;"
+        "}"
+        "QListWidget::item:selected {"
+        "    background-color: #3399cc;"
+        "    color: white;"
+        "}"
+        "QListWidget::item:!selected {"
+        "    background-color: #f0f0f0;"
+        "    color: black;"
+        "}"
+        );
+    for (int i = 0; i < m_listWidget->count(); ++i) {
+        m_listWidget->item(i)->setSizeHint(QSize(150, 20));
+    }
+    for (int i = 0; i < m_selectionList->count(); ++i) {
+        m_selectionList->item(i)->setSizeHint(QSize(150, 20));
+    }
+}
+
+/* void PlaylistWidget::updateTabStyles() {
+    m_tabWidget->setStyleSheet(
+        "QTabBar::tab {"
+        "   background-color: black;"
+        "   color: green;"
+        "   padding: 1px;"
+        "   max-width: 150px;"
+        "   width:  130px;"
+        "   font-family: Calibri;"
+        "   font-size: 10pt;"
+        "}"
+        "QTabBar::tab:selected {"
+        "   padding: 1px;"
+        "   background-color: #303030;"
+        "   color: lightgreen;"
+        "   font-weight: bold;"
+        "}"
+        "QTabBar::tab:!selected {"
+        "   padding: 1px;"
+        "   background-color: #201020;"
+        "   color: green;"
+        "}"
+        );
     for (int i = 0; i < m_selectionList->count(); ++i) {
         QListWidgetItem *item = m_selectionList->item(i);
         item->setSizeHint(QSize(150, 20)); // size hint
     }
 
-}
+} */
 
 void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
     m_selectionList->clear(); // Reset the list
@@ -133,7 +194,30 @@ void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
     }
 }
 
-void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
+void PlaylistWidget::loadPlaylist(const QString &filePath) {
+    m_selectionList->clear(); // Clear preset loops tab
+    m_tabWidget->setCurrentIndex(0); // Focus "Playlist Pieces" tab (index 0)
+    QFile file(filePath);
+    if (file.open(QIODevice::ReadOnly | QIODevice::Text)) {
+        QTextStream in(&file);
+        int loopCount = 0;
+        while (!in.atEnd()) {
+            QString line = in.readLine().trimmed();
+            if (!line.isEmpty()) {
+                m_listWidget->addItem(line); // Populate playlist pieces
+                if (line.contains("loop")) loopCount++; // Crude count, refine as needed
+            }
+        }
+        file.close();
+        // Update preset loops tab title
+        QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+        m_tabWidget->setTabText(1, tabText); // Index 1 for Preset Loops
+        updateTabStyles();
+        emit playlistLoaded(); // Signal MainWindow
+    }
+}
+
+/* void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     m_listWidget->clear();
     QFile file(playlistPath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -167,15 +251,8 @@ void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
         item->setData(Qt::UserRole, piecePath);
     }
     file.close();
-    // Set tab title
-/*    QTabWidget* tabWidget = qobject_cast<QTabWidget*>(parentWidget());
-    if (tabWidget) {
-        QString tabText = QString("Preset stems - %1 Loops").arg(loopCount);
-        tabWidget->setTabText(tabWidget->indexOf(this), tabText);
-    }
-    updateTabStyles();  */
     updateTabStyles();
-}
+} */
 
 void PlaylistWidget::loadPlaylistFromFile(const QString &playlistPath) {
     m_listWidget->clear();

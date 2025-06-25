@@ -880,82 +880,7 @@ void MainWindow::resetMediaState() {
     }
 }
 
-void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {
-    static QTimer debounceTimer;
-    if (debounceTimer.isActive()) {
-        qDebug() << "[MainWindow] Debouncing loadMedia call";
-        return;
-    }
-    debounceTimer.setSingleShot(true);
-    debounceTimer.start(1000);
 
-    m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
-    qDebug() << "[MainWindow] Loading media - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
-
-    QString resolvedAudioPath = resolveAssetPath(audioPath);
-    QString resolvedVideoPath = resolveAssetPath(videoPath);
-
-    if (m_videoWindow && !videoPath.isEmpty() && videoPath == m_currentVideoPath) {
-        qDebug() << "[MainWindow] Same video path, skipping reset:" << videoPath;
-    } else {
-        resetMediaState();
-    }
-
-    m_player->stop();
-    m_player->setSource(QUrl());
-    qDeleteAll(m_stemPlayers);
-    qDeleteAll(m_stemAudioOutputs);
-    m_stemPlayers.clear();
-    m_stemAudioOutputs.clear();
-    updateStemFaders(false);
-
-    if (m_currentMode != AudioMode::Stems) {
-        if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
-            m_videoWindow->close();
-            delete m_videoWindow;
-            m_videoWindow = nullptr;
-        }
-
-        if (!audioPath.isEmpty()) {
-            qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
-            m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
-            QTimer::singleShot(100, this, [this]() {
-                if (m_player->error() == QMediaPlayer::NoError && m_player->mediaStatus() == QMediaPlayer::LoadedMedia) {
-                    m_player->play();
-                }
-            });
-        }
-        if (!videoPath.isEmpty() && videoPath != m_currentVideoPath) {
-            qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
-            m_currentVideoPath = videoPath;
-            openVideoWindow(resolvedVideoPath);
-            QTimer::singleShot(500, this, [this]() {
-                if (m_videoWindow && !m_videoWindow->isHidden()) {
-                    m_videoWindow->play();
-                }
-            });
-        }
-    }
-
-    if (!audioPath.isEmpty()) {
-        loadLoopData(audioPath); // Parse but don’t apply
-        emit updatePresetLoopsSignal(audioPath); // Trigger tab population
-    } else if (!videoPath.isEmpty()) {
-        loadLoopData(videoPath); // Parse but don’t apply
-        emit updatePresetLoopsSignal(videoPath); // Trigger tab population
-    }
-
-    if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
-        openImageWindow(resolveAssetPath(imagePath));
-    }
-
-    m_currentAudioPath = audioPath;
-    m_currentVideoPath = videoPath;
-    m_currentImagePath = imagePath;
-    m_currentAssetPaths = assetPaths;
-    updateFileInfo(audioPath.isEmpty() ? videoPath : audioPath, audioPath, assetPaths);
-    m_statusBar->showMessage("Playing: " + m_currentBaseName);
-}
 
 void MainWindow::loadLoopData(const QString &mediaPath) {
     QFileInfo fileInfo(mediaPath);
@@ -1048,6 +973,83 @@ void MainWindow::checkLoopPosition(qint64 position) {
             }
         }
     }
+}
+
+void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {
+    static QTimer debounceTimer;
+    if (debounceTimer.isActive()) {
+        qDebug() << "[MainWindow] Debouncing loadMedia call";
+        return;
+    }
+    debounceTimer.setSingleShot(true);
+    debounceTimer.start(1000);
+
+    m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
+    qDebug() << "[MainWindow] Loading media - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
+
+    QString resolvedAudioPath = resolveAssetPath(audioPath);
+    QString resolvedVideoPath = resolveAssetPath(videoPath);
+
+    if (m_videoWindow && !videoPath.isEmpty() && videoPath == m_currentVideoPath) {
+        qDebug() << "[MainWindow] Same video path, skipping reset:" << videoPath;
+    } else {
+        resetMediaState();
+    }
+
+    m_player->stop();
+    m_player->setSource(QUrl());
+    qDeleteAll(m_stemPlayers);
+    qDeleteAll(m_stemAudioOutputs);
+    m_stemPlayers.clear();
+    m_stemAudioOutputs.clear();
+    updateStemFaders(false);
+
+    if (m_currentMode != AudioMode::Stems) {
+        if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
+            m_videoWindow->close();
+            delete m_videoWindow;
+            m_videoWindow = nullptr;
+        }
+
+        if (!audioPath.isEmpty()) {
+            qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
+            m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
+            QTimer::singleShot(100, this, [this]() {
+                if (m_player->error() == QMediaPlayer::NoError && m_player->mediaStatus() == QMediaPlayer::LoadedMedia) {
+                    m_player->play();
+                }
+            });
+        }
+        if (!videoPath.isEmpty() && videoPath != m_currentVideoPath) {
+            qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
+            m_currentVideoPath = videoPath;
+            openVideoWindow(resolvedVideoPath);
+            QTimer::singleShot(500, this, [this]() {
+                if (m_videoWindow && !m_videoWindow->isHidden()) {
+                    m_videoWindow->play();
+                }
+            });
+        }
+    }
+
+    if (!audioPath.isEmpty()) {
+        loadLoopData(audioPath); // Parse but don’t apply
+        emit updatePresetLoopsSignal(audioPath); // Trigger tab population
+    } else if (!videoPath.isEmpty()) {
+        loadLoopData(videoPath); // Parse but don’t apply
+        emit updatePresetLoopsSignal(videoPath); // Trigger tab population
+    }
+
+    if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
+        openImageWindow(resolveAssetPath(imagePath));
+    }
+
+    m_currentAudioPath = audioPath;
+    m_currentVideoPath = videoPath;
+    m_currentImagePath = imagePath;
+    m_currentAssetPaths = assetPaths;
+    updateFileInfo(audioPath.isEmpty() ? videoPath : audioPath, audioPath, assetPaths);
+    m_statusBar->showMessage("Playing: " + m_currentBaseName);
 }
 
 void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {

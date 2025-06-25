@@ -20,6 +20,7 @@ signals:
     void mediaLoaded(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void mediaSelected(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void loopSelected(qint64 startTime, qint64 endTime); // New signal
+    void playlistLoaded();
 
 private slots:
     void handleSingleClick(QListWidgetItem *item);
