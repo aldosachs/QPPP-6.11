@@ -190,7 +190,44 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
         }
     }
     // Update tab title with actual loop count
-    QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+//    QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+    qDebug() << "loopCount = " << loopCount;
+    QString tabText = QString("  %1 Preset Loops  ").arg(loopCount);\
+    if (loopCount > 0){
+        tabText = QString("✨ %1 Preset Loops 🔁").arg(loopCount);
+        m_tabWidget->setStyleSheet(
+            "QTabBar::tab {"
+            "   background-color: black;"
+            "   color: green;"
+            "   padding: 1px;"
+            "   max-width: 150px;"
+            "   width:  130px;"
+            "   font-family: Calibri;"
+            "   font-size: 10pt;"
+            "}"
+            "QTabBar::tab:selected {"
+               "   padding: 1px;"
+               "   background-color: #606060;"
+               "   color: lightgreen;"
+               "   font-weight: bold;"
+            "}"
+               "QTabBar::tab:!selected {"
+               "   padding: 1px;"
+               "   background-color: #201020;"
+               "   color: green;"
+            "}"
+        );
+    }
+/*    // try to set to ✨🔁
+    qDebug() << "loopCount = " << loopCount;
+    QString tabText = "Preset Loops";
+    if (loopCount == 0){
+        QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+    } else {
+//        m_tabWidget->setStyleSheet("color: lightgreen;");
+        QString tabText = QString("✨ %1 Preset Loops 🔁").arg(loopCount);
+    }
+*/
     m_tabWidget->setTabText(1, tabText); // Index 1 for Preset Loops
 }
 
