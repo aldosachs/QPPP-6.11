@@ -29,6 +29,9 @@ public:
     QMediaPlayer::MediaStatus mediaStatus() const; // Add this method
     void setLoop(qint64 startTime, qint64 endTime);
 
+signals:
+    void mediaFailed();
+
 protected:
     void closeEvent(QCloseEvent *event) override;
     bool eventFilter(QObject *obj, QEvent *event) override;
@@ -44,6 +47,7 @@ private slots:
     void updateLoopIcon(bool checked);
     void handleMediaStatusChanged(QMediaPlayer::MediaStatus status);
     void handleMediaError(QMediaPlayer::Error error, const QString &errorString);
+    void onPositionChanged(qint64 pos);
 
 private:
     void updateLoopLabels();

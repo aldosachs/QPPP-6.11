@@ -13,6 +13,7 @@
 #include <QToolBar>
 #include <QSlider>
 #include <QAction>
+#include <qmediametadata.h>
 
 VideoWindow::VideoWindow(QWidget *parent)
     : QMainWindow(parent), vw_loopStartMs(-1), vw_loopEndMs(-1), vw_isSeeking(false)
@@ -135,7 +136,7 @@ VideoWindow::VideoWindow(QWidget *parent)
         if (vw_audioOutput) vw_audioOutput->setVolume(value / 100.0);
     });
 
-    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
+/*    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
             qint64 range = vw_progressSlider->maximum();
             qint64 value = (pos * range) / vw_player->duration();
@@ -155,22 +156,12 @@ VideoWindow::VideoWindow(QWidget *parent)
             }
         }
         updateLoopLabels();
-    });
-
-/*    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
-        if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
-            qint64 range = vw_progressSlider->maximum();
-            qint64 value = (pos * range) / vw_player->duration();
-            vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
-            vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
-            // Enforce segment loop
-            if (vw_loopStartMs != -1 && vw_loopEndMs != -1 && pos >= vw_loopEndMs) {
-                if (vw_player) vw_player->setPosition(vw_loopStartMs);
-            }
-        }
-        updateLoopLabels();
     }); */
 
+    connect(vw_player, &QMediaPlayer::positionChanged, this, &VideoWindow::onPositionChanged);
+    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
+        qDebug() << "[VideoWindow] Media status changed to:" << status;
+    });
     connect(vw_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
         if (vw_player) {
             vw_progressSlider->setRange(0, static_cast<int>(dur));
@@ -187,6 +178,10 @@ VideoWindow::~VideoWindow() {
     qDebug() << "[VideoWindow] Destructor called";
     if (vw_player) vw_player->stop(); // Stop but let Qt delete
     // Remove manual deletion of vw_player and vw_audioOutput
+    delete vw_player;
+    delete vw_videoWidget;
+    delete vw_progressSlider;
+    delete vw_elapsedLabel;
     qDebug() << "[VideoWindow] Destruction complete";
 }
 
@@ -242,18 +237,6 @@ void VideoWindow::play() {
     }
 }
 
-/* void VideoWindow::play() {
-    qDebug() << "[VideoWindow] Playing video, status:" << (vw_player ? vw_player->mediaStatus() : QMediaPlayer::NoMedia);
-    if (vw_player) {
-        if (vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia) {
-            vw_player->play();
-            qDebug() << "[VideoWindow] Playback started";
-        } else {
-            qWarning() << "[VideoWindow] Cannot play: Media not loaded. Status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
-        }
-    }
-} */
-
 void VideoWindow::pause() {
     qDebug() << "[VideoWindow] Pausing video";
     if (vw_player && vw_player->playbackState() == QMediaPlayer::PlayingState) {
@@ -303,21 +286,16 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
         vw_player->setSource(mediaUrl);
         vw_videoWidget->setVisible(true);
         vw_progressSlider->setValue(0); // Reset slider
+        QMediaMetaData metadata = vw_player->metaData();
+        QString audioCodec = metadata.value(QMediaMetaData::AudioCodec).toString();
+        qDebug() << "[VideoWindow] Media format:" << (audioCodec.isEmpty() ? "Unknown" : audioCodec);
         qDebug() << "[VideoWindow] Media set, status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
+        if (vw_player->error() != QMediaPlayer::NoError) {
+            qWarning() << "[VideoWindow] Error detected, skipping:" << vw_player->errorString();
+            emit mediaFailed();
+        }
     }
 }
-
-/* void VideoWindow::setMedia(const QUrl &mediaUrl) {
-    qDebug() << "[VideoWindow] Setting media:" << mediaUrl.toString();
-    if (vw_player) {
-        vw_player->stop();
-        vw_player->setSource(QUrl()); // Clear previous
-        vw_player->setSource(mediaUrl);
-        vw_videoWidget->setVisible(true);
-        vw_progressSlider->setValue(0); // Reset slider
-        qDebug() << "[VideoWindow] Media set, status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
-    }
-} */
 
 void VideoWindow::closeEvent(QCloseEvent *event) {
     qDebug() << "[VideoWindow] Close event triggered, playback state:" << (vw_player ? vw_player->playbackState() : QMediaPlayer::StoppedState);
@@ -429,4 +407,26 @@ void VideoWindow::updateLoopIcon(bool checked) {
         }
         updateLoopLabels();
     }
+}
+
+void VideoWindow::onPositionChanged(qint64 pos) {
+    if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
+        qint64 range = vw_progressSlider->maximum();
+        qint64 value = (pos * range) / vw_player->duration();
+        vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
+        vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+
+        // Sync check: Assume ~1s lag, adjust if discrepancy grows
+        static const qint64 expectedLag = 1000; // Initial guess
+        if (pos > expectedLag && (pos - vw_player->position()) > expectedLag + 500) {
+            qWarning() << "[VideoWindow] Excessive lag detected:" << (pos - vw_player->position()) << "ms, adjusting";
+            vw_player->setPosition(pos - expectedLag);
+        }
+
+        // Loop enforcement
+        if (vw_loopStartMs != -1 && vw_loopEndMs != -1 && pos >= vw_loopEndMs) {
+            vw_player->setPosition(vw_loopStartMs);
+        }
+    }
+    updateLoopLabels();
 }
