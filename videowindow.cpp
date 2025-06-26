@@ -411,6 +411,7 @@ void VideoWindow::updateLoopIcon(bool checked) {
 
 void VideoWindow::onPositionChanged(qint64 pos) {
     if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
+        qDebug() << "[VideoWindow] Position changed:" << pos;
         qint64 range = vw_progressSlider->maximum();
         qint64 value = (pos * range) / vw_player->duration();
         vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));

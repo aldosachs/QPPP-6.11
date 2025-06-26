@@ -16,6 +16,7 @@ public:
     void updatePresetLoops(const QString &mediaPath);
     QListWidget *m_selectionList; // Selection tab
     bool m_hasPresetLoops;
+    void nextItem();
 
 signals:
     void mediaLoaded(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);

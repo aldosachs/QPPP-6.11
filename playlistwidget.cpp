@@ -106,6 +106,18 @@ void PlaylistWidget::updateTabStyles() {
     }
 }
 
+void PlaylistWidget::nextItem() {
+    qDebug() << "[PlaylistWidget] Moving to next item";
+    // Logic to select the next item in your playlist (e.g., QList or QTableWidget)
+    // Example: If using a QListWidget
+    // QListWidget *list = findChild<QListWidget*>("yourListWidgetName");
+    // if (list) {
+    //     int nextRow = (list->currentRow() + 1) % list->count();
+    //     list->setCurrentRow(nextRow);
+    //     emit itemClicked(list->item(nextRow)); // Adjust signal as needed
+    // }
+}
+
 void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     m_selectionList->clear(); // Clear preset loops tab
     m_tabWidget->setCurrentIndex(0); // Focus "Playlist Pieces" tab (index 0)

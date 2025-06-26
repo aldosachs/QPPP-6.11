@@ -474,6 +474,9 @@ MainWindow::MainWindow(QWidget *parent)
             loadStyleSheetFromFile(fileName);
         }
     });
+
+    connect(m_videoWindow, &VideoWindow::mediaFailed, this, &MainWindow::onMediaFailed);
+    qDebug() << "[MainWindow] Video window and playlist connected";
     connect(m_loadstems, &QAction::triggered, this, &MainWindow::loadStems);
     m_statusBar->showMessage("Ready");
 
@@ -493,6 +496,13 @@ MainWindow::~MainWindow() {
     for (int i = 0; i < 7; ++i) delete m_faderLabels[i];
     for (int i = 0; i < 6; ++i) delete m_stemFaders[i];
     delete m_playlistWidget;
+}
+
+void MainWindow::onMediaFailed() {
+    qDebug() << "[MainWindow] Media failed, skipping to next item";
+    if (m_playlistWidget) {
+        m_playlistWidget->nextItem(); // Assuming PlaylistWidget has a nextItem() method
+    }
 }
 
 void MainWindow::loadStyleSheetFromFile(const QString &filePath) {

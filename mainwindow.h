@@ -44,6 +44,7 @@ private slots:
     void loadStyleSheetFromFile(const QString &filePath);
     void loadStems();
     void applyLoopSelection(const qint64 startTime, const qint64 endTime);
+    void onMediaFailed();
 
 signals:
     void stemPlayersChanged(); // custom signal
