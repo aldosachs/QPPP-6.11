@@ -282,6 +282,29 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
     qDebug() << "[VideoWindow] Setting media:" << mediaUrl.toString();
     if (vw_player) {
         vw_player->stop();
+        vw_player->setSource(QUrl());
+        vw_player->setSource(mediaUrl);
+        vw_videoWidget->setVisible(true);
+        vw_progressSlider->setValue(0);
+        connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this, mediaUrl]() {
+            if (vw_player->mediaStatus() == QMediaPlayer::LoadedMedia) {
+                QMediaMetaData metadata = vw_player->metaData();
+                QString audioCodec = metadata.value(QMediaMetaData::AudioCodec).toString();
+                qDebug() << "[VideoWindow] Media format:" << (audioCodec.isEmpty() ? "Unknown" : audioCodec);
+                qDebug() << "[VideoWindow] Media set, status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
+                if (vw_player->error() != QMediaPlayer::NoError) {
+                    qWarning() << "[VideoWindow] Error detected, skipping:" << vw_player->errorString();
+                    emit mediaFailed();
+                }
+            }
+        }, Qt::SingleShotConnection);
+    }
+}
+
+/* void VideoWindow::setMedia(const QUrl &mediaUrl) {
+    qDebug() << "[VideoWindow] Setting media:" << mediaUrl.toString();
+    if (vw_player) {
+        vw_player->stop();
         vw_player->setSource(QUrl()); // Clear previous
         vw_player->setSource(mediaUrl);
         vw_videoWidget->setVisible(true);
@@ -295,7 +318,7 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
             emit mediaFailed();
         }
     }
-}
+} */
 
 void VideoWindow::closeEvent(QCloseEvent *event) {
     qDebug() << "[VideoWindow] Close event triggered, playback state:" << (vw_player ? vw_player->playbackState() : QMediaPlayer::StoppedState);
