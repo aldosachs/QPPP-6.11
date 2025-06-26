@@ -1070,15 +1070,15 @@ void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, c
 
 void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath,
                                          const QString &imagePath, const QStringList &assetPaths) {
-    static QTimer debounceTimer;
-    if (debounceTimer.isActive()) {
-        qDebug() << "[MainWindow] Debouncing loadMediaWithoutPlaying call";
-        return;
-    }
+//    static QTimer debounceTimer;
+//    if (debounceTimer.isActive()) {
+//        qDebug() << "[MainWindow] Debouncing loadMediaWithoutPlaying call";
+//        return;
+//    }
 
-    debounceTimer.setSingleShot(true);
-    debounceTimer.start(300); // 300ms debounce
-    QTimer::singleShot(310, this, [this, audioPath, videoPath, imagePath, assetPaths]() {
+//    debounceTimer.setSingleShot(true);
+//    debounceTimer.start(300); // 300ms debounce
+//    QTimer::singleShot(310, this, [this, audioPath, videoPath, imagePath, assetPaths]() {
         m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
         qDebug() << "[MainWindow] Loading media without playing - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
 

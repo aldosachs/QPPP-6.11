@@ -15,6 +15,7 @@ public:
     void loadPlaylistFromFile(const QString &playlistPath); // New method for double-click
     void updatePresetLoops(const QString &mediaPath);
     QListWidget *m_selectionList; // Selection tab
+    bool m_hasPresetLoops;
 
 signals:
     void mediaLoaded(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);

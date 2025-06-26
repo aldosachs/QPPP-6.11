@@ -192,8 +192,10 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
     // Update tab title with actual loop count
 //    QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
     qDebug() << "loopCount = " << loopCount;
-    QString tabText = QString("  %1 Preset Loops  ").arg(loopCount);\
-    if (loopCount > 0){
+    QString tabText = QString("  %1 Preset Loops 🔇").arg(loopCount);
+    m_hasPresetLoops = (false);
+    if (loopCount > 0) {
+        m_hasPresetLoops = (true);
         tabText = QString("✨ %1 Preset Loops 🔁").arg(loopCount);
         m_tabWidget->setStyleSheet(
             "QTabBar::tab {"
