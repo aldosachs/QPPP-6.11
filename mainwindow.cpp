@@ -77,6 +77,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_controlBar = new QToolBar(this);
     m_controlBar->setIconSize(QSize(30, 30));
+    m_controlBar->setStyleSheet(
+        "QToolBar { spacing: 0px; padding: 0px; margin: 0px; }"
+        "QToolButton { margin: 0px; padding: 0px; }"
+        );
     QActionGroup *audioGroup = new QActionGroup(this);
     m_audioFull = new QAction("Full", this);
     m_audioBkg = new QAction("Bkg", this);

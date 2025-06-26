@@ -141,13 +141,35 @@ VideoWindow::VideoWindow(QWidget *parent)
             qint64 value = (pos * range) / vw_player->duration();
             vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
             vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
+
+            // Sync check: Assume ~1s lag, adjust if discrepancy grows
+            static const qint64 expectedLag = 1000; // Initial guess based on your observation
+            if (pos > expectedLag && (pos - vw_player->position()) > expectedLag + 500) { // Check if lag exceeds 1.5s
+                qWarning() << "[VideoWindow] Excessive lag detected:" << (pos - vw_player->position()) << "ms, resetting";
+                vw_player->setPosition(pos - expectedLag); // Attempt to realign
+            }
+
+            // Loop enforcement
+            if (vw_loopStartMs != -1 && vw_loopEndMs != -1 && pos >= vw_loopEndMs) {
+                vw_player->setPosition(vw_loopStartMs);
+            }
+        }
+        updateLoopLabels();
+    });
+
+/*    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
+        if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
+            qint64 range = vw_progressSlider->maximum();
+            qint64 value = (pos * range) / vw_player->duration();
+            vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
+            vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
             // Enforce segment loop
             if (vw_loopStartMs != -1 && vw_loopEndMs != -1 && pos >= vw_loopEndMs) {
                 if (vw_player) vw_player->setPosition(vw_loopStartMs);
             }
         }
         updateLoopLabels();
-    });
+    }); */
 
     connect(vw_player, &QMediaPlayer::durationChanged, this, [this](qint64 dur) {
         if (vw_player) {
@@ -215,6 +237,14 @@ void VideoWindow::setLoop(qint64 startTime, qint64 endTime) {
 void VideoWindow::play() {
     qDebug() << "[VideoWindow] Playing video, status:" << (vw_player ? vw_player->mediaStatus() : QMediaPlayer::NoMedia);
     if (vw_player) {
+        vw_player->play(); // Play immediately, let status handle errors
+        qDebug() << "[VideoWindow] Playback started";
+    }
+}
+
+/* void VideoWindow::play() {
+    qDebug() << "[VideoWindow] Playing video, status:" << (vw_player ? vw_player->mediaStatus() : QMediaPlayer::NoMedia);
+    if (vw_player) {
         if (vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia) {
             vw_player->play();
             qDebug() << "[VideoWindow] Playback started";
@@ -222,7 +252,7 @@ void VideoWindow::play() {
             qWarning() << "[VideoWindow] Cannot play: Media not loaded. Status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
         }
     }
-}
+} */
 
 void VideoWindow::pause() {
     qDebug() << "[VideoWindow] Pausing video";
@@ -276,6 +306,18 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
         qDebug() << "[VideoWindow] Media set, status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
     }
 }
+
+/* void VideoWindow::setMedia(const QUrl &mediaUrl) {
+    qDebug() << "[VideoWindow] Setting media:" << mediaUrl.toString();
+    if (vw_player) {
+        vw_player->stop();
+        vw_player->setSource(QUrl()); // Clear previous
+        vw_player->setSource(mediaUrl);
+        vw_videoWidget->setVisible(true);
+        vw_progressSlider->setValue(0); // Reset slider
+        qDebug() << "[VideoWindow] Media set, status:" << vw_player->mediaStatus() << "Error:" << vw_player->errorString();
+    }
+} */
 
 void VideoWindow::closeEvent(QCloseEvent *event) {
     qDebug() << "[VideoWindow] Close event triggered, playback state:" << (vw_player ? vw_player->playbackState() : QMediaPlayer::StoppedState);
