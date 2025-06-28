@@ -1,0 +1,261 @@
+
+
+#####################################
+// LOGS FOR --> OLD FILE WE HAVE BEEN USING FOR WEEKS
+####################################
+[PlaylistWidget:86:handleSingleClick] Piece-->  "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[PlaylistWidget] Scanning for media - filePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" fullBaseName: "JGP 1.1 Autumn leaves_backing" folderPath: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves"
+[PlaylistWidget] Default image checked: "JGP 1.1 Autumn leaves_backing.png" Result: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Audio: "" Video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" Image: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" Assets: QList()
+[PlaylistWidget:89:handleSingleClick] m_currentImagePath-->  "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Scanning for media - filePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" fullBaseName: "JGP 1.1 Autumn leaves_backing" folderPath: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves"
+[PlaylistWidget] Default image checked: "JGP 1.1 Autumn leaves_backing.png" Result: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Audio: "" Video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" Image: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" Assets: QList()
+[MainWindow] Debouncing loadMediaWithoutPlaying call
+[MainWindow] Loading media - audio: "" video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" imagePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" assets: QList()
+[MainWindow] Creating video window for: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow l.36] -> videolayoutManager.isSingleMonitor() = false
+[VideoWindow l.44] -> video dual screen = (2950, 35, 800, 600)
+[VideoWindow] Setting media: "file:///C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow] Media status changed to: QMediaPlayer::LoadingMedia
+[VideoWindow] Media set, status: QMediaPlayer::LoadingMedia Error: ""
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[PlaylistWidget] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Window size set to: QSize(960, 1000)
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Image is Portrait (or Square).
+[ImageWindow] Window geometry set to: 1020 , 35 , 783 , 1005
+[ImageWindow] Image set to original size: QSize(3060, 3960)
+[ImageWindow] Image scaled to: QSize(6, 8)
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[VideoWindow] Media status changed to: QMediaPlayer::LoadedMedia
+[ImageWindow] Image scaled to: QSize(759, 983)
+[MainWindow] Loading media without playing - audio: "" video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" imagePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" assets: QList()
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[MainWindow] Image window reset
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[MainWindow] Creating image window for: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Window size set to: QSize(960, 1000)
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Image is Portrait (or Square).
+[ImageWindow] Window geometry set to: 1020 , 35 , 783 , 1005
+[ImageWindow] Image set to original size: QSize(3060, 3960)
+[ImageWindow] Image scaled to: QSize(6, 8)
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[MainWindow] Playing video after load check: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow] Playing video, status: QMediaPlayer::LoadedMedia
+[VideoWindow] Media status changed to: QMediaPlayer::BufferingMedia
+[VideoWindow] Playback started
+[ImageWindow] Image scaled to: QSize(759, 983)
+[VideoWindow] Media status changed to: QMediaPlayer::BufferedMedia
+[VideoWindow] Stopping video
+[VideoWindow] Media status changed to: QMediaPlayer::LoadedMedia
+[VideoWindow] Close event triggered, playback state: QMediaPlayer::StoppedState
+[VideoWindow] Close accepted
+[MainWindow] Image window reset
+[VideoWindow] Destructor called
+[VideoWindow] Destruction complete
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    creation_time   : 2025-03-28T20:33:31.000000Z
+    encoder         : Google
+  Duration: 00:05:29.72, start: 0.000000, bitrate: 342 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 640x360 [SAR 1:1 DAR 16:9], 292 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        creation_time   : 2025-03-28T20:33:31.000000Z
+        handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+        vendor_id       : [0][0][0][0]
+  Stream #0:1[0x2](und): Audio: aac (HE-AAC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 47 kb/s (default)
+      Metadata:
+        creation_time   : 2025-03-28T20:33:31.000000Z
+        handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+        vendor_id       : [0][0][0][0]
+22:18:34: The command "D:\Qt\projects\QPlayerV009\build\Desktop_Qt_6_9_1_MinGW_64_bit-Debug\QPlayerV009.exe" finished successfully.
+
+
+================================================================================================
+###################################################
+// ffmpeg's cmd line commentary during the conversion
+###################################################
+
+C:\Users\lgoff\AppData\Roaming\QPlayer\assets\playlists\pieces\Autumn leaves>ffmpeg -i "JGP 1.1 Autumn leaves_backing.mp4" -c:v libx264 -profile:v main -c:a aac -b:a 192k -vf "scale=1280:720" output.mp4
+ffmpeg version 2025-04-23-git-25b0a8e295-essentials_build-www.gyan.dev Copyright (c) 2000-2025 the FFmpeg developers
+  built with gcc 14.2.0 (Rev3, Built by MSYS2 project)
+  configuration: --enable-gpl --enable-version3 --enable-static --disable-w32threads --disable-autodetect --enable-fontconfig --enable-iconv --enable-gnutls --enable-libxml2 --enable-gmp --enable-bzlib --enable-lzma --enable-zlib --enable-libsrt --enable-libssh --enable-libzmq --enable-avisynth --enable-sdl2 --enable-libwebp --enable-libx264 --enable-libx265 --enable-libxvid --enable-libaom --enable-libopenjpeg --enable-libvpx --enable-mediafoundation --enable-libass --enable-libfreetype --enable-libfribidi --enable-libharfbuzz --enable-libvidstab --enable-libvmaf --enable-libzimg --enable-amf --enable-cuda-llvm --enable-cuvid --enable-dxva2 --enable-d3d11va --enable-d3d12va --enable-ffnvcodec --enable-libvpl --enable-nvdec --enable-nvenc --enable-vaapi --enable-libgme --enable-libopenmpt --enable-libopencore-amrwb --enable-libmp3lame --enable-libtheora --enable-libvo-amrwbenc --enable-libgsm --enable-libopencore-amrnb --enable-libopus --enable-libspeex --enable-libvorbis --enable-librubberband
+  libavutil      60.  2.100 / 60.  2.100
+  libavcodec     62.  0.101 / 62.  0.101
+  libavformat    62.  0.100 / 62.  0.100
+  libavdevice    62.  0.100 / 62.  0.100
+  libavfilter    11.  0.100 / 11.  0.100
+  libswscale      9.  0.100 /  9.  0.100
+  libswresample   6.  0.100 /  6.  0.100
+  libpostproc    59.  1.100 / 59.  1.100
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'JGP 1.1 Autumn leaves_backing.mp4':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    creation_time   : 2025-03-28T20:33:31.000000Z
+    encoder         : Google
+  Duration: 00:05:29.72, start: 0.000000, bitrate: 342 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 640x360 [SAR 1:1 DAR 16:9], 292 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+    Metadata:
+      creation_time   : 2025-03-28T20:33:31.000000Z
+      handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+      vendor_id       : [0][0][0][0]
+  Stream #0:1[0x2](und): Audio: aac (HE-AAC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 47 kb/s (default)
+    Metadata:
+      creation_time   : 2025-03-28T20:33:31.000000Z
+      handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+      vendor_id       : [0][0][0][0]
+Stream mapping:
+  Stream #0:0 -> #0:0 (h264 (native) -> h264 (libx264))
+  Stream #0:1 -> #0:1 (aac (native) -> aac (native))
+Press [q] to stop, [?] for help
+[libx264 @ 000001e760dcdb40] using SAR=1/1
+[libx264 @ 000001e760dcdb40] using cpu capabilities: MMX2 SSE2Fast SSSE3 SSE4.2 AVX XOP FMA3 BMI2 AVX2
+[libx264 @ 000001e760dcdb40] profile Main, level 3.1, 4:2:0, 8-bit
+[libx264 @ 000001e760dcdb40] 264 - core 165 r3215 32c3b80 - H.264/MPEG-4 AVC codec - Copyleft 2003-2025 - http://www.videolan.org/x264.html - options: cabac=1 ref=3 deblock=1:0:0 analyse=0x1:0x111 me=hex subme=7 psy=1 psy_rd=1.00:0.00 mixed_ref=1 me_range=16 chroma_me=1 trellis=1 8x8dct=0 cqm=0 deadzone=21,11 fast_pskip=1 chroma_qp_offset=-2 threads=6 lookahead_threads=1 sliced_threads=0 nr=0 decimate=1 interlaced=0 bluray_compat=0 constrained_intra=0 bframes=3 b_pyramid=2 b_adapt=1 b_bias=0 direct=1 weightb=1 open_gop=0 weightp=2 keyint=250 keyint_min=25 scenecut=40 intra_refresh=0 rc_lookahead=40 rc=crf mbtree=1 crf=23.0 qcomp=0.60 qpmin=0 qpmax=69 qpstep=4 ip_ratio=1.40 aq=1:1.00
+Output #0, mp4, to 'output.mp4':
+  Metadata:
+    major_brand     : mp42
+    minor_version   : 0
+    compatible_brands: isommp42
+    encoder         : Lavf62.0.100
+  Stream #0:0(und): Video: h264 (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], q=2-31, 30 fps, 15360 tbn (default)
+    Metadata:
+      encoder         : Lavc62.0.101 libx264
+      creation_time   : 2025-03-28T20:33:31.000000Z
+      handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+      vendor_id       : [0][0][0][0]
+    Side data:
+      cpb: bitrate max/min/avg: 0/0/0 buffer size: 0 vbv_delay: N/A
+  Stream #0:1(und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 192 kb/s (default)
+    Metadata:
+      encoder         : Lavc62.0.101 aac
+      creation_time   : 2025-03-28T20:33:31.000000Z
+      handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+      vendor_id       : [0][0][0][0]
+[out#0/mp4 @ 000001e760dc7fc0] video:21180KiB audio:7763KiB subtitle:0KiB other streams:0KiB global headers:0KiB muxing overhead: 1.198905%
+frame= 9888 fps= 39 q=-1.0 Lsize=   29290KiB time=00:05:29.53 bitrate= 728.1kbits/s speed=1.31x
+[libx264 @ 000001e760dcdb40] frame I:41    Avg QP:15.51  size: 83484
+[libx264 @ 000001e760dcdb40] frame P:2754  Avg QP:18.07  size:  4491
+[libx264 @ 000001e760dcdb40] frame B:7093  Avg QP:21.94  size:   832
+[libx264 @ 000001e760dcdb40] consecutive B-frames:  1.3%  4.1% 15.3% 79.3%
+[libx264 @ 000001e760dcdb40] mb I  I16..4: 31.3%  0.0% 68.7%
+[libx264 @ 000001e760dcdb40] mb P  I16..4:  0.9%  0.0%  1.1%  P16..4: 12.0%  3.9%  1.8%  0.0%  0.0%    skip:80.2%
+[libx264 @ 000001e760dcdb40] mb B  I16..4:  0.1%  0.0%  0.1%  B16..8:  9.2%  0.7%  0.1%  direct: 0.2%  skip:89.7%  L0:45.5% L1:50.0% BI: 4.6%
+[libx264 @ 000001e760dcdb40] coded y,uvDC,uvAC intra: 54.5% 41.5% 15.8% inter: 1.9% 1.9% 0.0%
+[libx264 @ 000001e760dcdb40] i16 v,h,dc,p: 41% 35% 13% 10%
+[libx264 @ 000001e760dcdb40] i4 v,h,dc,ddl,ddr,vr,hd,vl,hu: 23% 31% 12%  4%  6%  6%  7%  5%  5%
+[libx264 @ 000001e760dcdb40] i8c dc,h,v,p: 65% 18% 12%  5%
+[libx264 @ 000001e760dcdb40] Weighted P-Frames: Y:1.3% UV:1.1%
+[libx264 @ 000001e760dcdb40] ref P L0: 57.0% 13.3% 20.7%  8.9%  0.0%
+[libx264 @ 000001e760dcdb40] ref B L0: 84.0% 12.7%  3.4%
+[libx264 @ 000001e760dcdb40] ref B L1: 96.0%  4.0%
+[libx264 @ 000001e760dcdb40] kb/s:526.41
+[aac @ 000001e760e38d00] Qavg: 721.666
+
+C:\Users\lgoff\AppData\Roaming\QPlayer\assets\playlists\pieces\Autumn leaves>
+
+================================================================================================
+
+###########################
+// new file after transcoding and renaming
+############################
+22:19:43: Starting D:\Qt\projects\QPlayerV009\build\Desktop_Qt_6_9_1_MinGW_64_bit-Debug\QPlayerV009.exe...
+qt.multimedia.ffmpeg: Using Qt multimedia with FFmpeg version 7.1.1 LGPL version 2.1 or later
+[MainWindow l.39] -> app dual screen = (1940, 35, 960, 520)
+[MainWindow] icon set - path: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/icons/QP-icon.png"
+[MW l.466] loadstylesheet called with:  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/styles/Adaptic.qss"
+Could not parse application stylesheet
+[Theme] Loaded: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/styles/Adaptic.qss"
+[PlaylistWidget] Connections set up for m_selectionList
+[PlaylistWidget:63:loadPlaylist] Piece-->  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Yellow Submarine/MSB 1.1 The Beatles - Yellow Submarine [G 108bpm]retuned.mp3"
+[PlaylistWidget:63:loadPlaylist] Piece-->  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves.mp4"
+[PlaylistWidget:63:loadPlaylist] Piece-->  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[PlaylistWidget:63:loadPlaylist] Piece-->  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Blue bossa/JGP 1.2 Blue bossa.mp4"
+[PlaylistWidget:63:loadPlaylist] Piece-->  "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Blue bossa/JGP 1.2 Blue bossa_backing.mp4"
+[PlaylistWidget] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Yellow Submarine/MSB 1.1 The Beatles - Yellow Submarine [G 108bpm]retuned.loops.json"
+[PlaylistWidget:86:handleSingleClick] Piece-->  "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[PlaylistWidget] Scanning for media - filePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" fullBaseName: "JGP 1.1 Autumn leaves_backing" folderPath: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves"
+[PlaylistWidget] Default image checked: "JGP 1.1 Autumn leaves_backing.png" Result: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Audio: "" Video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" Image: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" Assets: QList()
+[PlaylistWidget:89:handleSingleClick] m_currentImagePath-->  "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Scanning for media - filePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" fullBaseName: "JGP 1.1 Autumn leaves_backing" folderPath: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves"
+[PlaylistWidget] Default image checked: "JGP 1.1 Autumn leaves_backing.png" Result: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[PlaylistWidget] Audio: "" Video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" Image: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" Assets: QList()
+[MainWindow] Debouncing loadMediaWithoutPlaying call
+[MainWindow] Loading media - audio: "" video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" imagePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" assets: QList()
+[MainWindow] Creating video window for: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow l.36] -> videolayoutManager.isSingleMonitor() = false
+[VideoWindow l.44] -> video dual screen = (2950, 35, 800, 600)
+[VideoWindow] Setting media: "file:///C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow] Media status changed to: QMediaPlayer::LoadingMedia
+[VideoWindow] Media set, status: QMediaPlayer::LoadingMedia Error: ""
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[PlaylistWidget] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Window size set to: QSize(960, 1000)
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Image is Portrait (or Square).
+[ImageWindow] Window geometry set to: 1020 , 35 , 783 , 1005
+[ImageWindow] Image set to original size: QSize(3060, 3960)
+[ImageWindow] Image scaled to: QSize(6, 8)
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[VideoWindow] Media status changed to: QMediaPlayer::LoadedMedia
+[ImageWindow] Image scaled to: QSize(759, 983)
+[MainWindow] Loading media without playing - audio: "" video: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4" imagePath: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png" assets: QList()
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[MainWindow] Image window reset
+[MainWindow] Loading loop data from: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.loops.json"
+[MainWindow] Creating image window for: "assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.png"
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Window size set to: QSize(960, 1000)
+[ImageWindow] Original image size: QSize(3060, 3960)
+[ImageWindow] Image is Portrait (or Square).
+[ImageWindow] Window geometry set to: 1020 , 35 , 783 , 1005
+[ImageWindow] Image set to original size: QSize(3060, 3960)
+[ImageWindow] Image scaled to: QSize(6, 8)
+qt.multimedia.ffmpeg.mediadataholder: Could not open media. FFmpeg error description: "Immediate exit requested"
+[MainWindow] Playing video after load check: "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4"
+[VideoWindow] Playing video, status: QMediaPlayer::LoadedMedia
+[VideoWindow] Media status changed to: QMediaPlayer::BufferingMedia
+[VideoWindow] Playback started
+[ImageWindow] Image scaled to: QSize(759, 983)
+[VideoWindow] Media status changed to: QMediaPlayer::BufferedMedia
+[VideoWindow] Close event triggered, playback state: QMediaPlayer::PlayingState
+[VideoWindow] Playback active, delaying close
+[VideoWindow] Stopping video
+[VideoWindow] Media status changed to: QMediaPlayer::LoadedMedia
+[VideoWindow] Close event triggered, playback state: QMediaPlayer::StoppedState
+[VideoWindow] Close accepted
+[MainWindow] Image window reset
+[VideoWindow] Destructor called
+[VideoWindow] Destruction complete
+Input #0, mov,mp4,m4a,3gp,3g2,mj2, from 'C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves_backing.mp4':
+  Metadata:
+    major_brand     : isom
+    minor_version   : 512
+    compatible_brands: isomiso2avc1mp41
+    encoder         : Lavf62.0.100
+  Duration: 00:05:29.72, start: 0.000000, bitrate: 727 kb/s
+  Stream #0:0[0x1](und): Video: h264 (Main) (avc1 / 0x31637661), yuv420p(tv, bt709, progressive), 1280x720 [SAR 1:1 DAR 16:9], 526 kb/s, 30 fps, 30 tbr, 15360 tbn (default)
+      Metadata:
+        handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+        vendor_id       : [0][0][0][0]
+        encoder         : Lavc62.0.101 libx264
+  Stream #0:1[0x2](und): Audio: aac (LC) (mp4a / 0x6134706D), 44100 Hz, stereo, fltp, 192 kb/s (default)
+      Metadata:
+
+
+        handler_name    : ISO Media file produced by Google Inc. Created on: 03/28/2025.
+        vendor_id       : [0][0][0][0]
+22:20:15: The command "D:\Qt\projects\QPlayerV009\build\Desktop_Qt_6_9_1_MinGW_64_bit-Debug\QPlayerV009.exe" finished successfully.

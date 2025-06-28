@@ -1,0 +1,23 @@
+
+
+
+ffmpeg -i "JGP 1.1 Autumn leaves.mp4" -c:v libx264 -profile:v main -c:a aac -b:a 192k -vf "scale=1280:720" output.mp4
+
+ffmpeg -i "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Autumn leaves/JGP 1.1 Autumn leaves.mp4" -c:v libx264 -profile:v main -c:a aac -b:a 192k -vf "scale=1280:720" output.mp4
+ffmpeg -i "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Impressions/JGP 1.3 Impressions[215bpm]_backing.mp4" -c:v libx264 -profile:v main -c:a aac -b:a 192k -vf "scale=1280:720" output.mp4
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

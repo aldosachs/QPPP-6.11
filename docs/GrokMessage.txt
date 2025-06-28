@@ -1,0 +1,47 @@
+
+QPlayerV009:
+==============================
+We're on Windows 10 
+C++ Qt6.9.1 CMake 4, 
+MinGW_64, using Creator v17...
+
+Assumptions, there will minor errors/inconsistencies in the test file set.
+ffmpeg has been merciless in providing "warnings" and we haven't been able to manage them.
+*But* it doesn't matter, as the test file set run flawlessly on commercial windows AV software
+like Reaper, Ms-Photos, and PD software like VLC media player, MPV player, and potplayer.
+
+Structure
+imagewindow.cpp&.h
+mainwindow.cpp&.h
+utils.h
+playlistwidget.cpp&.h
+screenlayoutmanager.cpp&.h
+videowindow.cpp&.h
+
+Notes:
+I have restored some parts of our code, but can we please start a 
+review of where we're up to so I can start to keep better track of 
+"issues" which remain...
+
+ISSUES:
+1. There's ~ one second (very noticeable) delay between the video being played and
+   the audio which is accompanying it.
+
+2. double clicking no longer issues a stable "play" message:
+   single clicking is working - it loads *but* does not play.
+   Either "play now" in Mainwindow::loadMedia, or "prepare to play" in 
+                        Mainwindow::loadMediaWithoutPlaying
+   need to assert: 
+   - play/prepare to play - audio - in m_player in mainwindow, or
+   - play/prepare to play - video - vw_player in videowindow.cpp
+   - show the correct image, and
+   - clean up all things back to default/start position, prior to the next user instruction...
+
+
+
+
+
+
+
+
+
