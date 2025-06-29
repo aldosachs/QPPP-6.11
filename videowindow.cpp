@@ -136,28 +136,6 @@ VideoWindow::VideoWindow(QWidget *parent)
         if (vw_audioOutput) vw_audioOutput->setVolume(value / 100.0);
     });
 
-/*    connect(vw_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
-        if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
-            qint64 range = vw_progressSlider->maximum();
-            qint64 value = (pos * range) / vw_player->duration();
-            vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
-            vw_elapsedLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(pos)).toString("m:ss"));
-
-            // Sync check: Assume ~1s lag, adjust if discrepancy grows
-            static const qint64 expectedLag = 1000; // Initial guess based on your observation
-            if (pos > expectedLag && (pos - vw_player->position()) > expectedLag + 500) { // Check if lag exceeds 1.5s
-                qWarning() << "[VideoWindow] Excessive lag detected:" << (pos - vw_player->position()) << "ms, resetting";
-                vw_player->setPosition(pos - expectedLag); // Attempt to realign
-            }
-
-            // Loop enforcement
-            if (vw_loopStartMs != -1 && vw_loopEndMs != -1 && pos >= vw_loopEndMs) {
-                vw_player->setPosition(vw_loopStartMs);
-            }
-        }
-        updateLoopLabels();
-    }); */
-
     connect(vw_player, &QMediaPlayer::positionChanged, this, &VideoWindow::onPositionChanged);
     connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
         qDebug() << "[VideoWindow] Media status changed to:" << status;
@@ -434,7 +412,7 @@ void VideoWindow::updateLoopIcon(bool checked) {
 
 void VideoWindow::onPositionChanged(qint64 pos) {
     if (vw_player && !vw_isSeeking && vw_player->duration() > 0) {
-        qDebug() << "[VideoWindow] Position changed:" << pos;
+//        qDebug() << "[VideoWindow] Position changed:" << pos;
         qint64 range = vw_progressSlider->maximum();
         qint64 value = (pos * range) / vw_player->duration();
         vw_progressSlider->setValue(static_cast<int>(qBound(0, value, range)));
