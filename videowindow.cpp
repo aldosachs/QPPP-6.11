@@ -127,7 +127,7 @@ void VideoWindow::setupUI() {
     vw_progressSlider = new QSlider(Qt::Horizontal, this);
     vw_progressSlider->setRange(0, 0); // Initial range is 0
     vw_progressSlider->setTracking(true); // Update while dragging
-    vw_progressSlider->setFixedWidth(200); // Give it a sensible default width
+    vw_progressSlider->setFixedWidth(160); // Give it a sensible default width
     vw_durationLabel = new QLabel("0:00", this);
 
     // Styling the slider with a modern look
@@ -202,6 +202,10 @@ void VideoWindow::setupConnections() {
     // Connect valueChanged for *seeking* only when not being dragged
     connect(vw_progressSlider, &QSlider::valueChanged, this, &VideoWindow::onProgressSliderMoved);
 
+    // In VideoWindow::setupConnections()
+    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, &VideoWindow::updateControlStates);
+    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
+    connect(vw_player, &QMediaPlayer::sourceChanged, this, &VideoWindow::updateControlStates);
 
     // Connect segment loop actions to slots
     bool clearConnectSuccess = connect(vw_segLoopClearAction, &QAction::triggered, this, &VideoWindow::clearSegLoop);
@@ -217,6 +221,20 @@ void VideoWindow::setupConnections() {
     // Note: Hotkeys should be added as QShortcut or handled in keyPressEvent.
     // Your keyPressEvent is already set up to handle 'C' for clearing the loop.
     // The other loop actions ('S' and 'E') can also be added here.
+}
+
+void VideoWindow::updateControlStates() {
+    bool loopIsSet = (vw_segLoopStartMs != -1 || vw_segLoopEndMs != -1);
+
+    if (vw_segLoopClearAction) {
+        vw_segLoopClearAction->setEnabled(loopIsSet);
+        if (loopIsSet) {
+            qDebug() << "[VideoWindow] clearSegLoopAction ENABLED. Loop is set.";
+        } else {
+            qDebug() << "[VideoWindow] clearSegLoopAction DISABLED. No loop set.";
+        }
+    }
+    // ... add logic for other actions here if needed ...
 }
 
 /**
@@ -319,7 +337,7 @@ void VideoWindow::handleMediaStatusChanged(QMediaPlayer::MediaStatus status) {
             vw_player->play(); // Restart playing from loop start
             qDebug() << "[VideoWindow] EndOfMedia: Looping back to custom start.";
         } else if (vw_trackLoopAction->isChecked() && vw_player->loops() == QMediaPlayer::Infinite) {
-            // Handle infinite loop set by loopAction
+            // Handle infinite loop set by trackLoopAction
             vw_player->play(); // Player should automatically loop if set, but ensure here
             qDebug() << "[VideoWindow] EndOfMedia: Looping for entire media.";
         } else {
@@ -428,15 +446,15 @@ void VideoWindow::keyPressEvent(QKeyEvent *event) {
  * @param startTime The start time of the loop in milliseconds.
  * @param endTime The end time of the loop in milliseconds.
  */
-void VideoWindow::setSegLoop(qint64 startTime, qint64 endTime) {
-    if (startTime < 0 || endTime < 0 || startTime >= endTime) {
-        qWarning() << "[VideoWindow] Invalid loop points provided:" << startTime << "-" << endTime;
+void VideoWindow::setSegLoop(qint64 vw_segStartTime, qint64 vw_segEndTime) {
+    if (vw_segStartTime < 0 || vw_segEndTime < 0 || vw_segStartTime >= vw_segEndTime) {
+        qWarning() << "[VideoWindow] Invalid loop points provided:" << vw_segStartTime << "-" << vw_segEndTime;
         clearSegLoop(); // Clear if invalid
         return;
     }
-    qDebug() << "[VideoWindow] Setting loop:" << startTime << "-" << endTime;
-    vw_segLoopStartMs = startTime;
-    vw_segLoopEndMs = endTime;
+    qDebug() << "[VideoWindow] Setting loop:" << vw_segStartTime << "-" << vw_segEndTime;
+    vw_segLoopStartMs = vw_segStartTime;
+    vw_segLoopEndMs = vw_segEndTime;
 
     // Deactivate full loop toggle when specific loop is set
     vw_trackLoopAction->setChecked(false);
@@ -447,7 +465,7 @@ void VideoWindow::setSegLoop(qint64 startTime, qint64 endTime) {
         // If not playing, or current position is outside loop, seek to start and play
         if (vw_player->playbackState() == QMediaPlayer::StoppedState ||
             vw_player->position() < vw_segLoopStartMs || vw_player->position() >= vw_segLoopEndMs) {
-            vw_player->setPosition(startTime);
+            vw_player->setPosition(vw_segStartTime);
         }
         vw_player->play();
     }
@@ -473,23 +491,9 @@ void VideoWindow::segLoopStart() {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-
+    updateControlStates();
     updateSegLoopLabels();
 }
-
-/**
- * @brief Sets the current player position as the loop start point.
-
-void VideoWindow::segLoopStart() {
-    if (vw_player && vw_player->source().isValid()) {
-        vw_segLoopStartMs = vw_player->position();
-        qDebug() << "[VideoWindow] Loop start set to:" << vw_segLoopStartMs << "ms";
-        updateSegLoopLabels();
-        vw_trackLoopAction->setChecked(false); // Disable full loop if specific loop is set
-    } else {
-        qWarning() << "[VideoWindow] Cannot set loop start: No media loaded.";
-    }
-} */
 
 /**
  * @brief Sets the current player position as the loop end point.
@@ -510,7 +514,7 @@ void VideoWindow::segLoopEnd() {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-
+    updateControlStates();
     updateSegLoopLabels();
 }
 
@@ -526,6 +530,7 @@ void VideoWindow::clearSegLoop() {
     qDebug() << "[VideoWindow] Segment loop times reset.";
 
     // Update the UI labels to reflect the cleared state
+    updateControlStates();
     updateSegLoopLabels();
 
     // The keyPressEvent works because it directly calls this function.

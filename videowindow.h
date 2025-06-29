@@ -73,6 +73,7 @@ private:
     void setupUI(); // Encapsulate UI setup
     void setupConnections(); // Encapsulate signal/slot connections
     void updateSegLoopLabels();
+    void updateControlStates();
     void formatTime(qint64 milliseconds, QLabel* label); // Helper for time formatting
     void setTrackLoop(qint64 startTime, qint64 endTime);
     // --- Member Variables ---
