@@ -223,33 +223,38 @@ void VideoWindow::setupConnections() {
  * @param state The current playback state (provided by the signal, or defaults).
  */
 void VideoWindow::updateControlStates(QMediaPlayer::PlaybackState state) {
-    // This is the state passed from the signal. Let's rely on it.
     qDebug() << "[VideoWindow] updateControlStates() called. Signal State:" << state
              << "Player State (internal):" << vw_player->playbackState();
 
-    bool hasValidSource = vw_player && vw_player->source().isValid();
-    bool isMediaLoaded = vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia;
+    // A more robust check for media being available/set
+    bool isMediaAvailable = vw_player && vw_player->source().isValid() && vw_player->duration() > 0;
     bool isSeekable = vw_player && vw_player->isSeekable() && vw_player->duration() > 0;
 
     // --- Playback Controls ---
-    // The key here is the `state` from the signal, which is what playbackStateChanged sends.
-    vw_playAction->setEnabled(isMediaLoaded && state != QMediaPlayer::PlayingState);
-    vw_pauseAction->setEnabled(isMediaLoaded && state == QMediaPlayer::PlayingState);
-    vw_stopAction->setEnabled(isMediaLoaded && state != QMediaPlayer::StoppedState);
+    // The play button is enabled if media is available and it's not already playing.
+    vw_playAction->setEnabled(isMediaAvailable && state != QMediaPlayer::PlayingState);
 
+    // Pause is enabled only when we are playing.
+    vw_pauseAction->setEnabled(state == QMediaPlayer::PlayingState);
+
+    // Stop is enabled if we are playing or paused.
+    vw_stopAction->setEnabled(state == QMediaPlayer::PlayingState || state == QMediaPlayer::PausedState);
+
+    // --- Progress and seek controls ---
     vw_rewindAction->setEnabled(isSeekable);
     vw_forwardAction->setEnabled(isSeekable);
     vw_progressSlider->setEnabled(isSeekable);
 
     // --- Loop Controls ---
-    vw_trackLoopAction->setEnabled(isMediaLoaded);
-    vw_segLoopStartAction->setEnabled(isMediaLoaded);
-    vw_segLoopEndAction->setEnabled(isMediaLoaded);
+    vw_trackLoopAction->setEnabled(isMediaAvailable);
+    vw_segLoopStartAction->setEnabled(isMediaAvailable);
+    vw_segLoopEndAction->setEnabled(isMediaAvailable);
 
     bool segLoopIsSet = (vw_segLoopStartMs != -1 || vw_segLoopEndMs != -1);
     if (vw_segLoopClearAction) {
-        vw_segLoopClearAction->setEnabled(isMediaLoaded && segLoopIsSet);
-        if (isMediaLoaded && segLoopIsSet) {
+        // The clear button should be enabled if a loop is set, regardless of playback state.
+        vw_segLoopClearAction->setEnabled(isMediaAvailable && segLoopIsSet);
+        if (isMediaAvailable && segLoopIsSet) {
             qDebug() << "[VideoWindow] clearSegLoopAction ENABLED. Segment loop is set.";
         } else {
             qDebug() << "[VideoWindow] clearSegLoopAction DISABLED. No segment loop set.";
