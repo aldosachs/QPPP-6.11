@@ -190,33 +190,27 @@ void VideoWindow::setupConnections() {
     // Player status and progress updates
     connect(vw_player, &QMediaPlayer::positionChanged, this, &VideoWindow::onPositionChanged);
     connect(vw_player, &QMediaPlayer::durationChanged, this, &VideoWindow::onDurationChanged);
-
-    // Connect media status to its dedicated handler
-    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, &VideoWindow::handleMediaStatusChanged);
     connect(vw_player, &QMediaPlayer::errorOccurred, this, &VideoWindow::handleMediaError);
 
-    // Connect playback state and source to the unified state update function
-    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
-    connect(vw_player, &QMediaPlayer::sourceChanged, this, [this](const QUrl& /*source*/){
-        this->updateControlStates();
-    });
+    // --- RE-ENABLED AND CORRECTED CONNECTIONS ---
 
     // Use a lambda to connect mediaStatusChanged. The lambda accepts the 'status' argument
-    // and then calls updateControlStates() without passing it on.
-/*    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status){
-        // We still call the separate handleMediaStatusChanged to keep that logic.
-        // The unified updateControlStates() is also called.
-        this->handleMediaStatusChanged(status);
-        this->updateControlStates();
+    // and then calls handleMediaStatusChanged and then updates controls.
+    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status){
+        this->handleMediaStatusChanged(status); // Call the dedicated handler
+        // Now, update the UI controls. We get the playback state from the player.
+        this->updateControlStates(vw_player->playbackState());
     });
 
     // Connect playbackStateChanged directly to the slot, as the signature matches
     connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
 
-    // Use a lambda for sourceChanged to ignore the QUrl argument.
-    connect(vw_player, &QMediaPlayer::sourceChanged, this, [this](const QUrl& /*source*//*){
-        this->updateControlStates();
-    });*/
+    // Use a lambda for sourceChanged to ignore the QUrl argument and update the controls.
+    connect(vw_player, &QMediaPlayer::sourceChanged, this, [this](const QUrl& /*source*/){
+        // When the source changes, we need to update the controls.
+        // The player is in StoppedState at this point, but mediaStatus will change to Loading/Loaded.
+        this->updateControlStates(vw_player->playbackState());
+    });
 
     // Slider interaction to prevent jumps while dragging
     connect(vw_progressSlider, &QSlider::sliderPressed, this, &VideoWindow::onProgressSliderPressed);
@@ -242,16 +236,6 @@ void VideoWindow::updateControlStates(QMediaPlayer::PlaybackState state) {
     vw_playAction->setEnabled(isMediaLoaded && state != QMediaPlayer::PlayingState);
     vw_pauseAction->setEnabled(isMediaLoaded && state == QMediaPlayer::PlayingState);
     vw_stopAction->setEnabled(isMediaLoaded && state != QMediaPlayer::StoppedState);
-
-/*    qDebug() << "[VideoWindow] updateControlStates() called with state:" << state;
-    bool hasValidSource = vw_player && vw_player->source().isValid();
-    bool isMediaLoaded = vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia;
-    bool isSeekable = vw_player && vw_player->isSeekable() && vw_player->duration() > 0;
-
-    // --- Playback Controls ---
-    vw_playAction->setEnabled(isMediaLoaded && state != QMediaPlayer::PlayingState);
-    vw_pauseAction->setEnabled(isMediaLoaded && state == QMediaPlayer::PlayingState);
-    vw_stopAction->setEnabled(isMediaLoaded && state != QMediaPlayer::StoppedState);*/
 
     vw_rewindAction->setEnabled(isSeekable);
     vw_forwardAction->setEnabled(isSeekable);
