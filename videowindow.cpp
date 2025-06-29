@@ -14,7 +14,7 @@
 static const qint64 SEEK_AMOUNT_MS = 5000; // 5 seconds
 
 VideoWindow::VideoWindow(QWidget *parent)
-    : QMainWindow(parent), vw_segLoopStartMs(-1), vw_segLoopEndMs(-1)
+    : QMainWindow(parent) // Removed redundant member initializer list
 {
     // --- Initialize Core Multimedia Components First ---
     // These are children of 'this' (MainWindow), so Qt handles their deletion.
@@ -48,21 +48,18 @@ VideoWindow::VideoWindow(QWidget *parent)
 
     setCentralWidget(vw_videoWidget); // Set the video widget as the central widget
 
-    setupUI();          // Call helper to set up all UI elements
+    setupUI();       // Call helper to set up all UI elements
     setupConnections(); // Call helper to set up all connections
 
-    // Initial state for controls
-    updatePlayControls(QMediaPlayer::StoppedState); // Disable play/pause/stop initially
-    vw_progressSlider->setEnabled(false); // Disable slider until media loaded
+    // CRUCIAL: Call the unified update function to set the initial state of all controls
+    updateControlStates();
+
     vw_volumeSlider->setValue(50); // Set initial volume
     vw_audioOutput->setVolume(0.5); // Sync QAudioOutput volume
 }
 
 VideoWindow::~VideoWindow() {
     qDebug() << "[VideoWindow] Destructor called";
-    // All member objects with 'this' as parent are automatically deleted by Qt.
-    // No manual 'delete' calls are needed here for vw_player, vw_videoWidget, etc.
-    // The vw_player->stop() call is sufficient if we want to ensure it halts cleanly.
     if (vw_player) {
         vw_player->stop();
     }
@@ -179,7 +176,8 @@ void VideoWindow::setupConnections() {
 
     // Track looping controls
     connect(vw_trackLoopAction, &QAction::toggled, this, &VideoWindow::updateTrackLoopIcon);
-    // Segment looping controls
+
+    // Segment looping controls (using direct function pointers, which is fine)
     connect(vw_segLoopStartAction, &QAction::triggered, this, &VideoWindow::segLoopStart);
     connect(vw_segLoopEndAction, &QAction::triggered, this, &VideoWindow::segLoopEnd);
     connect(vw_segLoopClearAction, &QAction::triggered, this, &VideoWindow::clearSegLoop);
@@ -192,49 +190,87 @@ void VideoWindow::setupConnections() {
     // Player status and progress updates
     connect(vw_player, &QMediaPlayer::positionChanged, this, &VideoWindow::onPositionChanged);
     connect(vw_player, &QMediaPlayer::durationChanged, this, &VideoWindow::onDurationChanged);
+
+    // Connect media status to its dedicated handler
     connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, &VideoWindow::handleMediaStatusChanged);
     connect(vw_player, &QMediaPlayer::errorOccurred, this, &VideoWindow::handleMediaError);
-    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updatePlayControls);
+
+    // Connect playback state and source to the unified state update function
+    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
+    connect(vw_player, &QMediaPlayer::sourceChanged, this, [this](const QUrl& /*source*/){
+        this->updateControlStates();
+    });
+
+    // Use a lambda to connect mediaStatusChanged. The lambda accepts the 'status' argument
+    // and then calls updateControlStates() without passing it on.
+/*    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status){
+        // We still call the separate handleMediaStatusChanged to keep that logic.
+        // The unified updateControlStates() is also called.
+        this->handleMediaStatusChanged(status);
+        this->updateControlStates();
+    });
+
+    // Connect playbackStateChanged directly to the slot, as the signature matches
+    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
+
+    // Use a lambda for sourceChanged to ignore the QUrl argument.
+    connect(vw_player, &QMediaPlayer::sourceChanged, this, [this](const QUrl& /*source*//*){
+        this->updateControlStates();
+    });*/
 
     // Slider interaction to prevent jumps while dragging
     connect(vw_progressSlider, &QSlider::sliderPressed, this, &VideoWindow::onProgressSliderPressed);
     connect(vw_progressSlider, &QSlider::sliderReleased, this, &VideoWindow::onProgressSliderReleased);
-    // Connect valueChanged for *seeking* only when not being dragged
     connect(vw_progressSlider, &QSlider::valueChanged, this, &VideoWindow::onProgressSliderMoved);
-
-    // In VideoWindow::setupConnections()
-    connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, &VideoWindow::updateControlStates);
-    connect(vw_player, &QMediaPlayer::playbackStateChanged, this, &VideoWindow::updateControlStates);
-    connect(vw_player, &QMediaPlayer::sourceChanged, this, &VideoWindow::updateControlStates);
-
-    // Connect segment loop actions to slots
-    bool clearConnectSuccess = connect(vw_segLoopClearAction, &QAction::triggered, this, &VideoWindow::clearSegLoop);
-    qDebug() << "[VideoWindow] clearSegLoop action connected:" << (clearConnectSuccess ? "SUCCESS" : "FAIL");
-
-    bool startConnectSuccess = connect(vw_segLoopStartAction, &QAction::triggered, this, &VideoWindow::segLoopStart);
-    qDebug() << "[VideoWindow] segLoopStart action connected:" << (startConnectSuccess ? "SUCCESS" : "FAIL");
-
-    bool endConnectSuccess = connect(vw_segLoopEndAction, &QAction::triggered, this, &VideoWindow::segLoopEnd);
-    qDebug() << "[VideoWindow] segLoopEnd action connected:" << (endConnectSuccess ? "SUCCESS" : "FAIL");
-
-    // Connect hotkeys
-    // Note: Hotkeys should be added as QShortcut or handled in keyPressEvent.
-    // Your keyPressEvent is already set up to handle 'C' for clearing the loop.
-    // The other loop actions ('S' and 'E') can also be added here.
 }
 
-void VideoWindow::updateControlStates() {
-    bool loopIsSet = (vw_segLoopStartMs != -1 || vw_segLoopEndMs != -1);
+/**
+ * @brief Unified slot to update the enabled state of all control buttons.
+ * @param state The current playback state (provided by the signal, or defaults).
+ */
+void VideoWindow::updateControlStates(QMediaPlayer::PlaybackState state) {
+    // This is the state passed from the signal. Let's rely on it.
+    qDebug() << "[VideoWindow] updateControlStates() called. Signal State:" << state
+             << "Player State (internal):" << vw_player->playbackState();
 
+    bool hasValidSource = vw_player && vw_player->source().isValid();
+    bool isMediaLoaded = vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia;
+    bool isSeekable = vw_player && vw_player->isSeekable() && vw_player->duration() > 0;
+
+    // --- Playback Controls ---
+    // The key here is the `state` from the signal, which is what playbackStateChanged sends.
+    vw_playAction->setEnabled(isMediaLoaded && state != QMediaPlayer::PlayingState);
+    vw_pauseAction->setEnabled(isMediaLoaded && state == QMediaPlayer::PlayingState);
+    vw_stopAction->setEnabled(isMediaLoaded && state != QMediaPlayer::StoppedState);
+
+/*    qDebug() << "[VideoWindow] updateControlStates() called with state:" << state;
+    bool hasValidSource = vw_player && vw_player->source().isValid();
+    bool isMediaLoaded = vw_player->mediaStatus() == QMediaPlayer::LoadedMedia || vw_player->mediaStatus() == QMediaPlayer::BufferedMedia;
+    bool isSeekable = vw_player && vw_player->isSeekable() && vw_player->duration() > 0;
+
+    // --- Playback Controls ---
+    vw_playAction->setEnabled(isMediaLoaded && state != QMediaPlayer::PlayingState);
+    vw_pauseAction->setEnabled(isMediaLoaded && state == QMediaPlayer::PlayingState);
+    vw_stopAction->setEnabled(isMediaLoaded && state != QMediaPlayer::StoppedState);*/
+
+    vw_rewindAction->setEnabled(isSeekable);
+    vw_forwardAction->setEnabled(isSeekable);
+    vw_progressSlider->setEnabled(isSeekable);
+
+    // --- Loop Controls ---
+    vw_trackLoopAction->setEnabled(isMediaLoaded);
+    vw_segLoopStartAction->setEnabled(isMediaLoaded);
+    vw_segLoopEndAction->setEnabled(isMediaLoaded);
+
+    bool segLoopIsSet = (vw_segLoopStartMs != -1 || vw_segLoopEndMs != -1);
     if (vw_segLoopClearAction) {
-        vw_segLoopClearAction->setEnabled(loopIsSet);
-        if (loopIsSet) {
-            qDebug() << "[VideoWindow] clearSegLoopAction ENABLED. Loop is set.";
+        vw_segLoopClearAction->setEnabled(isMediaLoaded && segLoopIsSet);
+        if (isMediaLoaded && segLoopIsSet) {
+            qDebug() << "[VideoWindow] clearSegLoopAction ENABLED. Segment loop is set.";
         } else {
-            qDebug() << "[VideoWindow] clearSegLoopAction DISABLED. No loop set.";
+            qDebug() << "[VideoWindow] clearSegLoopAction DISABLED. No segment loop set.";
         }
     }
-    // ... add logic for other actions here if needed ...
 }
 
 /**
@@ -245,14 +281,12 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
     qDebug() << "[VideoWindow] Setting media:" << mediaUrl.toString();
     if (vw_player) {
         vw_player->stop(); // Stop current playback
-        // No need for vw_player->setSource(QUrl()); before setting new source
         vw_player->setSource(mediaUrl);
         vw_videoWidget->setVisible(true); // Ensure video widget is visible
         vw_progressSlider->setValue(0); // Reset slider
 
         // Connect a single-shot connection to get metadata once media is loaded.
-        // This lambda will disconnect itself after it's executed once.
-        connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this, mediaUrl](QMediaPlayer::MediaStatus status) {
+        connect(vw_player, &QMediaPlayer::mediaStatusChanged, this, [this](QMediaPlayer::MediaStatus status) {
             if (status == QMediaPlayer::LoadedMedia) {
                 QMediaMetaData metadata = vw_player->metaData();
                 QString audioCodec = metadata.value(QMediaMetaData::AudioCodec).toString();
@@ -268,9 +302,6 @@ void VideoWindow::setMedia(const QUrl &mediaUrl) {
                 }
             }
         }, Qt::SingleShotConnection);
-
-        // Also, explicitly enable controls when a new source is set.
-        updatePlayControls(QMediaPlayer::StoppedState); // Reset to stopped state buttons
     }
 }
 
@@ -282,14 +313,12 @@ void VideoWindow::play() {
     if (vw_player && vw_player->source().isValid()) {
         vw_player->play();
         qDebug() << "[VideoWindow] Playback initiated.";
+        // Let's explicitly call update here, too, just in case.
+        // updateControlStates(vw_player->playbackState()); // No, don't do this. The signal will do it.
     } else {
         qWarning() << "[VideoWindow] Cannot play: No valid media source set.";
     }
 }
-
-/**
- * @brief Pauses playback.
- */
 void VideoWindow::pause() {
     qDebug() << "[VideoWindow] Attempting to pause video.";
     if (vw_player && vw_player->playbackState() == QMediaPlayer::PlayingState) {
@@ -299,10 +328,6 @@ void VideoWindow::pause() {
         qDebug() << "[VideoWindow] Pause ignored: Not in playing state.";
     }
 }
-
-/**
- * @brief Stops playback.
- */
 void VideoWindow::stop() {
     qDebug() << "[VideoWindow] Attempting to stop video.";
     if (vw_player && vw_player->playbackState() != QMediaPlayer::StoppedState) {
@@ -326,20 +351,11 @@ QMediaPlayer::MediaStatus VideoWindow::mediaStatus() const {
  */
 void VideoWindow::handleMediaStatusChanged(QMediaPlayer::MediaStatus status) {
     qDebug() << "[VideoWindow] Media status changed to:" << status;
-    // You might want to update UI elements here based on status
-    if (status == QMediaPlayer::LoadedMedia || status == QMediaPlayer::BufferedMedia) {
-        // Media is loaded or buffered, can start playing
-        // (Play controls are updated via playbackStateChanged signal)
-    } else if (status == QMediaPlayer::EndOfMedia) {
-        if (vw_trackLoopStartMs != -1 && vw_trackLoopEndMs != -1 && vw_trackLoopAction->isChecked()) {
-            // If specific loop is active and full loop toggle is on, loop
-            vw_player->setPosition(vw_trackLoopStartMs);
-            vw_player->play(); // Restart playing from loop start
-            qDebug() << "[VideoWindow] EndOfMedia: Looping back to custom start.";
-        } else if (vw_trackLoopAction->isChecked() && vw_player->loops() == QMediaPlayer::Infinite) {
-            // Handle infinite loop set by trackLoopAction
-            vw_player->play(); // Player should automatically loop if set, but ensure here
-            qDebug() << "[VideoWindow] EndOfMedia: Looping for entire media.";
+    if (status == QMediaPlayer::EndOfMedia) {
+        // The player's built-in loop functionality handles full-track loops.
+        // We only need to check for the track loop action to potentially seek and play.
+        if (vw_trackLoopAction->isChecked()) {
+            qDebug() << "[VideoWindow] EndOfMedia: Full looping is enabled.";
         } else {
             // Not looping or loop is off, stop player
             vw_player->stop(); // This will also trigger PlaybackStateChanged to StoppedState
@@ -365,7 +381,7 @@ void VideoWindow::handleMediaError(QMediaPlayer::Error error, const QString &err
         qDebug() << "[VideoWindow] Playback state at error:" << vw_player->playbackState();
         qDebug() << "[VideoWindow] Detailed error string from player:" << vw_player->errorString();
         QMessageBox::warning(this, "Media Playback Error",
-                        QString("An error occurred during media playback:\n%1").arg(errorString));
+                             QString("An error occurred during media playback:\n%1").arg(errorString));
         emit mediaFailed(); // Notify parent window of the failure
     }
 }
@@ -491,7 +507,7 @@ void VideoWindow::segLoopStart() {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-    updateControlStates();
+    updateControlStates(); // NEW: Call the unified update function
     updateSegLoopLabels();
 }
 
@@ -514,7 +530,7 @@ void VideoWindow::segLoopEnd() {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-    updateControlStates();
+    updateControlStates(); // NEW: Call the unified update function
     updateSegLoopLabels();
 }
 
@@ -529,14 +545,9 @@ void VideoWindow::clearSegLoop() {
     vw_segLoopEndMs = -1;
     qDebug() << "[VideoWindow] Segment loop times reset.";
 
-    // Update the UI labels to reflect the cleared state
-    updateControlStates();
+    // Update the UI labels and control states
+    updateControlStates(); // NEW: Call the unified update function
     updateSegLoopLabels();
-
-    // The keyPressEvent works because it directly calls this function.
-    // The QAction connection should work if it's set up correctly in setupConnections().
-    // We don't need to stop and restart the player here, as resetting the loop times
-    // and relying on the positionChanged signal is more efficient and seamless.
 }
 
 /**
@@ -598,7 +609,6 @@ void VideoWindow::updateTrackLoopIcon(bool checked) {
                 vw_player->setLoops(1); // Play only once
             }
         }
-//        updateTrackLoopLabels(); // Update labels to reflect -1 or actual loop points
     }
 }
 
@@ -631,14 +641,7 @@ void VideoWindow::onPositionChanged(qint64 pos) {
             vw_player->setPosition(0);
         }
     }
-
-    // --- Track Loop Logic ---
-    // The player's built-in loop functionality should handle the full-track loop
-    // if vw_trackLoopAction is checked. We only need to handle the segment loop here.
-    // If you're manually looping the whole track, you'd add similar logic here
-    // checking `pos >= duration()`.
 }
-
 void VideoWindow::updateSegLoopLabels() {
     // Update the start loop label
     if (vw_segLoopStartMs != -1) {
@@ -663,7 +666,8 @@ void VideoWindow::onDurationChanged(qint64 dur) {
     if (vw_player) {
         vw_progressSlider->setRange(0, static_cast<int>(dur));
         vw_durationLabel->setText(QTime(0, 0).addMSecs(static_cast<int>(dur)).toString("m:ss"));
-        vw_progressSlider->setEnabled(dur > 0); // Enable slider only if media has duration
+        // The logic for enabling the slider is now in updateControlStates,
+        // which is a better place for all UI state logic.
         qDebug() << "[VideoWindow] Duration changed to:" << dur << "ms";
     }
 }
@@ -700,32 +704,3 @@ void VideoWindow::onProgressSliderMoved(int value) {
         // The actual player position is set only on sliderReleased
     }
 }
-
-/**
- * @brief Updates the enabled state of play/pause/stop buttons based on playback state.
- * @param state The current playback state.
- */
-void VideoWindow::updatePlayControls(QMediaPlayer::PlaybackState state) {
-    bool hasValidSource = vw_player && vw_player->source().isValid();
-
-    vw_playAction->setEnabled(hasValidSource && state != QMediaPlayer::PlayingState);
-    vw_pauseAction->setEnabled(hasValidSource && state == QMediaPlayer::PlayingState);
-    vw_stopAction->setEnabled(hasValidSource && state != QMediaPlayer::StoppedState);
-
-    // Rewind/Forward also depend on being seekable and having a duration
-    bool isSeekable = vw_player && vw_player->isSeekable() && vw_player->duration() > 0;
-    vw_rewindAction->setEnabled(isSeekable);
-    vw_forwardAction->setEnabled(isSeekable);
-
-    // Loop actions are enabled if media is loaded
-    bool isMediaLoaded = hasValidSource;
-    vw_trackLoopAction->setEnabled(isMediaLoaded);
-    vw_segLoopStartAction->setEnabled(isMediaLoaded);
-    vw_segLoopEndAction->setEnabled(isMediaLoaded);
-    vw_segLoopClearAction->setEnabled(isMediaLoaded && (vw_segLoopStartMs != -1 || vw_segLoopEndMs != -1 || vw_trackLoopAction->isChecked()));
-}
-
-// QObject::eventFilter is not used in this code but is kept in the header for potential future use.
-// bool VideoWindow::eventFilter(QObject *obj, QEvent *event) {
-//     return QMainWindow::eventFilter(obj, event);
-// }

@@ -62,7 +62,11 @@ private slots:
 
     // UI Updates
     void updateTrackLoopIcon(bool checked);
-    void updatePlayControls(QMediaPlayer::PlaybackState state); // Unified slot for button states
+    // REMOVE: void updatePlayControls(QMediaPlayer::PlaybackState state); // This is now merged into updateControlStates
+
+    // Unified slot for updating all control states.
+    // It now accepts the PlaybackState argument for connections.
+    void updateControlStates(QMediaPlayer::PlaybackState state = QMediaPlayer::StoppedState);
 
     // Slider interaction
     void onProgressSliderPressed();
@@ -73,9 +77,9 @@ private:
     void setupUI(); // Encapsulate UI setup
     void setupConnections(); // Encapsulate signal/slot connections
     void updateSegLoopLabels();
-    void updateControlStates();
     void formatTime(qint64 milliseconds, QLabel* label); // Helper for time formatting
-    void setTrackLoop(qint64 startTime, qint64 endTime);
+    void setTrackLoop(qint64 startTime, qint64 endTime); // REMOVE THIS LINE IF NOT IMPLEMENTED
+
     // --- Member Variables ---
     // Flags
     bool vw_isSeeking = false; // To prevent slider jumps during user drag
