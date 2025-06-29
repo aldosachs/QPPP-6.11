@@ -485,19 +485,15 @@ void VideoWindow::segLoopStart() {
         qDebug() << "[VideoWindow] Cleared loop end as it was before the new start time.";
     }
 
-    // Now, let's make sure the track loop is disabled when a segment loop is active.
-    // Assuming vw_trackLoopAction is a checkable QAction for the whole-track loop.
     if (vw_trackLoopAction && vw_trackLoopAction->isChecked()) {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-    updateControlStates(); // NEW: Call the unified update function
+    // Corrected call: Pass the current playback state from the player.
+    updateControlStates(vw_player->playbackState());
     updateSegLoopLabels();
 }
 
-/**
- * @brief Sets the current player position as the loop end point.
- */
 void VideoWindow::segLoopEnd() {
     qint64 currentPos = vw_player->position();
     qDebug() << "[VideoWindow] Setting segment loop end to:" << currentPos;
@@ -509,28 +505,23 @@ void VideoWindow::segLoopEnd() {
         qDebug() << "[VideoWindow] Cleared loop start as it was after the new end time.";
     }
 
-    // See comment in segLoopStart() regarding the track loop.
     if (vw_trackLoopAction && vw_trackLoopAction->isChecked()) {
         vw_trackLoopAction->setChecked(false);
         qDebug() << "[VideoWindow] Toggling off track loop as a segment loop is now active.";
     }
-    updateControlStates(); // NEW: Call the unified update function
+    // Corrected call: Pass the current playback state from the player.
+    updateControlStates(vw_player->playbackState());
     updateSegLoopLabels();
 }
 
-/**
- * @brief Clears any active loop points.
- */
 void VideoWindow::clearSegLoop() {
     qDebug() << "[VideoWindow] clearSegLoop() called.";
-
-    // Reset loop times to their default state
     vw_segLoopStartMs = -1;
     vw_segLoopEndMs = -1;
     qDebug() << "[VideoWindow] Segment loop times reset.";
 
-    // Update the UI labels and control states
-    updateControlStates(); // NEW: Call the unified update function
+    // Corrected call: Pass the current playback state from the player.
+    updateControlStates(vw_player->playbackState());
     updateSegLoopLabels();
 }
 
