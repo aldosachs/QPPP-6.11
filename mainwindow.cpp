@@ -967,7 +967,7 @@ void MainWindow::applyLoopSelection(const qint64 startTime, const qint64 endTime
         }
         qDebug() << "[MainWindow] Applied loop to audio/stem player:" << startTime << "-" << endTime;
     } else if (isVideo && m_videoWindow) {
-        m_videoWindow->setLoop(startTime, endTime);
+        m_videoWindow->setSegLoop(startTime, endTime);
         qDebug() << "[MainWindow] Delegated loop to video player:" << startTime << "-" << endTime;
     } else {
         qDebug() << "[MainWindow] No matching media or player not ready, playbackState:" << m_player->playbackState();

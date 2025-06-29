@@ -1,6 +1,6 @@
 // ScreenLayoutManager.cpp
 
-#include "ScreenLayoutManager.h"
+#include "screenlayoutmanager.h"
 
 ScreenLayoutManager::ScreenLayoutManager(QObject *parent)
     : QObject(parent), m_dualMonitor(true), m_overrideActive(false), m_overrideValue(true)
