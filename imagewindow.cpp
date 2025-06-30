@@ -95,18 +95,18 @@ bool ImageWindow::loadImage() {
         // set for testing in "screenlayoutmanager.h"...
         auto& imglayoutManager = ScreenLayoutManager::instance();
 
-#if defined(DEVELOPMENT_TESTING)
-        imglayoutManager.overrideDualMonitor(false); // Simulate dual monitor
-#else
-        imglayoutManager.detectScreens();
-#endif
+        #if defined(DEVELOPMENT_TESTING)
+            imglayoutManager.overrideDualMonitor(true); // Simulate dual monitor
+        #else
+            imglayoutManager.detectScreens();
+        #endif
 
         if (imglayoutManager.isSingleMonitor()) {
         // Set up layout for single monitor
             windowX = 150;
             windowY = 150;
         } else {
-        // Configure dual-monitor layout
+        // Configure for all of screen 1 in dual-monitor layout
             windowX = 5;
             windowY = 35;
         }

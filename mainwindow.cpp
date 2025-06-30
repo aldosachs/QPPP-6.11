@@ -30,13 +30,13 @@ MainWindow::MainWindow(QWidget *parent)
             m_loopEndMs(-1), m_currentBaseName("") {
 
     setWindowTitle("QPlayerV009");
-    auto& applayoutManager = ScreenLayoutManager::instance();
 
-#if defined(DEVELOPMENT_TESTING)
-    applayoutManager.overrideDualMonitor(true);
-#else
-    applayoutManager.detectScreens();
-#endif
+    auto& applayoutManager = ScreenLayoutManager::instance();
+    #if defined(DEVELOPMENT_TESTING)
+        applayoutManager.overrideDualMonitor(true);
+    #else
+        applayoutManager.detectScreens();
+    #endif
 
     if (applayoutManager.isSingleMonitor()) {
         setGeometry(5, 35, 1020, 520);

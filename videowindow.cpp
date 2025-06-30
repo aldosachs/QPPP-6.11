@@ -72,7 +72,7 @@ VideoWindow::~VideoWindow() {
 void VideoWindow::setupUI() {
     vw_toolBar = new QToolBar(this);
     vw_toolBar->setObjectName("VideoPlayerToolBar"); // Give it an object name
-    vw_toolBar->setIconSize(QSize(24, 24)); // Slightly larger icons for better visibility
+    vw_toolBar->setIconSize(QSize(16, 16)); // Slightly larger icons for better visibility
     addToolBar(Qt::TopToolBarArea, vw_toolBar);
 
     // Actions
