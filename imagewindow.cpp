@@ -96,7 +96,7 @@ bool ImageWindow::loadImage() {
         auto& imglayoutManager = ScreenLayoutManager::instance();
 
 #if defined(DEVELOPMENT_TESTING)
-        imglayoutManager.overrideDualMonitor(true); // Simulate dual monitor
+        imglayoutManager.overrideDualMonitor(false); // Simulate dual monitor
 #else
         imglayoutManager.detectScreens();
 #endif

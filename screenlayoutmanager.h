@@ -7,8 +7,8 @@
 #include <QScreen>
 #include <QGuiApplication>
 
-#define DEVELOPMENT_TESTING false; // not working --> simulate single monitor
-                                   // when more than one monitors are present???
+#define DEVELOPMENT_TESTING false;   // not working --> simulate single monitor
+                                    // when more than one monitors are present???
 
 class ScreenLayoutManager : public QObject
 {
