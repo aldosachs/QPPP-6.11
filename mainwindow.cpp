@@ -788,8 +788,9 @@ void MainWindow::openVideoWindow(const QString &videoPath) {
 void MainWindow::openImageWindow(const QString &imagePath) {
     // Option 1: If window exists and is showing the same path, just bring to front (no recreation)
     if (m_imageWindow && m_imageWindow->isVisible() && m_imageWindow->imagePath() == imagePath) {
-        m_imageWindow->raise(); // Bring to front
-        m_imageWindow->activateWindow(); // Give focus
+        //m_imageWindow->raise(); // Bring to front
+        //m_imageWindow->activateWindow(); // Give focus
+        qDebug() << "[MainWindow] 👍 skipping - same image already set";
         return; // Exit, no need to create new window
     }
 

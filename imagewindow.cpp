@@ -15,7 +15,16 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
     m_imagePath(imagePath),
     m_initialGeometryApplied(false)
 {
+//    QString currentTitle = windowTitle();
+    // no need to reload image if it's already displayed...
+    if (windowTitle() == QFileInfo(imagePath).fileName()){
+        qDebug () << "Imagewindow::21 " << windowTitle() + " - " + QFileInfo(imagePath).fileName();
+        qDebug () << "Imagewindow::22 🚀🚀 image is already set: " + QFileInfo(imagePath).fileName();
+        return;
+    }
+
     setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
+
     setMinimumSize(720, 1000);
 
     QWidget *centralWidget = new QWidget(this);
@@ -43,9 +52,7 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
         m_initialGeometryApplied = true;
     }
 
-    // ✨ REVERTED THIS CONNECTION ✨
-    // The previous attempt to connect to QWidget::resized was incorrect.
-    // We'll go back to the QTimer::singleShot for the very first scale.
+    // QTimer::singleShot for the very first image scaling...
     QTimer::singleShot(0, this, &ImageWindow::scaleImage);
 
     // The resizeEvent will handle all subsequent scaling after the window is shown and resized.
