@@ -1,72 +1,101 @@
 #include "imagewindow.h"
-#include "screenlayoutmanager.h"
+#include "screenlayoutmanager.h" // Your ScreenLayoutManager
 #include <QVBoxLayout>
 #include <QWidget>
-#include <QLabel>
-#include <QPixmap>
 #include <QDebug>
-#include <QScrollArea>
 #include <QResizeEvent>
 #include <QScreen>
-#include <QApplication>
-#include <QTimer>
+#include <QApplication> // For QApplication::primaryScreen()
+#include <QTimer>         // For singleShot to defer initial scaling
+#include <QFileInfo>      // For QFileInfo to get file name
+#include <QGuiApplication> // For QGuiApplication::screens()
 
-ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent) : QMainWindow(parent), m_imagePath(imagePath) {
+ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
+    : QMainWindow(parent),
+    m_imagePath(imagePath),
+    m_initialGeometryApplied(false) // Initialize the flag
+{
+    // Set window title, including the image file name for better identification
+    setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
+    setMinimumSize(720, 1000); // Consider if these minimums are always appropriate
 
-    setWindowTitle("Image Viewer" + imagePath);
-    setMinimumSize(720, 1000);
-
+    // Setup central widget and layout
     QWidget *centralWidget = new QWidget(this);
     QVBoxLayout *layout = new QVBoxLayout(centralWidget);
+    layout->setContentsMargins(0, 0, 0, 0); // No wasted space around the scroll area
 
-    layout->setContentsMargins(0, 0, 0, 0); // don't allow wasted space
-
+    // Setup scroll area
     m_scrollArea = new QScrollArea(this);
-    m_scrollArea->setWidgetResizable(false);     // Allow scrollbars for large images
-    m_scrollArea->setAlignment(Qt::AlignCenter); // Center the content in the scroll area
+    m_scrollArea->setWidgetResizable(false);    // IMPORTANT: QLabel manages its own size, scroll area handles overflow
+    m_scrollArea->setAlignment(Qt::AlignCenter); // Center the image within the scroll area's viewport
+
+    // Setup image label
     m_imageLabel = new QLabel(this);
-    m_imageLabel->setAlignment(Qt::AlignCenter);
-    m_scrollArea->setWidget(m_imageLabel);
+    m_imageLabel->setAlignment(Qt::AlignCenter); // Center the pixmap within the label
+    m_scrollArea->setWidget(m_imageLabel);       // Place label inside scroll area
     layout->addWidget(m_scrollArea);
 
     setCentralWidget(centralWidget);
 
-    QPixmap pixmap(m_imagePath);
-    if (pixmap.isNull()) {
-        qWarning() << "[ImageWindow] Failed to load image:" << m_imagePath;
-        return;
+    // Load the initial image. This must happen before applyOptimalWindowGeometry().
+    if (!setImage(imagePath)) {
+        qWarning() << "[ImageWindow] Failed to load initial image in constructor:" << imagePath;
+        m_imageLabel->setText("Failed to load image."); // Display error text
     }
 
-    m_originalPixmap = pixmap; // Store the original for resizing
-    qDebug() << "[ImageWindow] Original image size:" << m_originalPixmap.size();
-
-    // Set initial window size (50% of screen)
-    QScreen *screen = QApplication::primaryScreen();
-    QSize screenSize = screen->availableGeometry().size();
-    int defaultWidth = screenSize.width() * 0.5;
-    int defaultHeight = screenSize.height() * 0.5;
-    resize(defaultWidth, defaultHeight);
-    qDebug() << "[ImageWindow] Window size set to:" << size();
-
-    // Defer scaling until the window is fully laid out
+    // Defer the initial scaling and geometry adjustment slightly.
+    // This is crucial to ensure the window's internal layout is stable
+    // before calculating optimal geometry and scaling the image.
     QTimer::singleShot(0, this, [this]() {
-        scaleImage();
+        if (!m_initialGeometryApplied) { // Ensure this only runs once for initial setup
+            applyOptimalWindowGeometry();
+            m_initialGeometryApplied = true;
+        }
+        scaleImage(); // Always scale after geometry is set
     });
 }
 
-bool ImageWindow::loadImage() {
-    m_pixmap = QPixmap(m_imagePath);
-    if (m_pixmap.isNull()) {
+// Function to load and display a new image.
+// This function does NOT adjust the window's geometry.
+// It assumes the window's geometry is already set (either initially or by user).
+bool ImageWindow::setImage(const QString &imagePath) {
+    // Optimization: If the path is the same and pixmap is already loaded, just re-scale
+    if (m_imagePath == imagePath && !m_originalPixmap.isNull()) {
+        qDebug() << "[ImageWindow] Image already loaded at path:" << imagePath << ". Re-scaling.";
+        scaleImage(); // Just re-scale in case the window size changed externally
+        return true;
+    }
+
+    m_imagePath = imagePath; // Update the stored image path
+    m_originalPixmap = QPixmap(m_imagePath); // Load the new image into m_originalPixmap
+
+    if (m_originalPixmap.isNull()) {
         qWarning() << "[ImageWindow] Failed to load image:" << m_imagePath;
+        m_imageLabel->clear(); // Clear the label if image failed to load
         return false;
     }
-    qDebug() << "[ImageWindow] Original image size:" << m_pixmap.size();
+    qDebug() << "[ImageWindow] Image loaded successfully, original size:" << m_originalPixmap.size();
 
-    QSize imageSize = m_pixmap.size();
+    // After loading the new image, scale it to fit the current window/scroll area.
+    scaleImage();
+    return true;
+}
+
+// Helper to calculate and apply the optimal window geometry.
+// This function encapsulates your "clever layout" logic.
+void ImageWindow::applyOptimalWindowGeometry() {
+    if (m_originalPixmap.isNull()) {
+        qWarning() << "[ImageWindow] Cannot apply optimal geometry: No image loaded.";
+        return;
+    }
+
+    QSize imageSize = m_originalPixmap.size();
     QScreen *primaryScreen = QGuiApplication::primaryScreen();
     if (!primaryScreen) {
-        qWarning() << "[ImageWindow] Could not get primary screen.";
-        return false; // Or handle error appropriately
+        qWarning() << "[ImageWindow] Could not get primary screen for geometry adjustment.";
+        // Fallback: If no screen, default to a sensible size without specific placement
+        resize(qMin(1280, imageSize.width()), qMin(900, imageSize.height()));
+        return;
     }
 
     // Use availableGeometry() to get the screen area not occupied by taskbars, etc.
@@ -82,8 +111,8 @@ bool ImageWindow::loadImage() {
     // Determine if the image is landscape or portrait
     if (imageSize.width() > imageSize.height()) {
         // Landscape image
-        qDebug() << "[ImageWindow] Image is Landscape.";
-        // Set out image at 95% of the screen
+        qDebug() << "[ImageWindow] Image is Landscape. Applying landscape window geometry.";
+        // Set window to 95% of screen's available width/height
         windowWidth = static_cast<int>(0.95 * screenWidth);
         windowHeight = static_cast<int>(0.95 * screenHeight);
 
@@ -92,28 +121,29 @@ bool ImageWindow::loadImage() {
         windowWidth = scaledImageSize.width();
         windowHeight = scaledImageSize.height();
 
-        // set for testing in "screenlayoutmanager.h"...
-        auto& imglayoutManager = ScreenLayoutManager::instance();
-
-        #if defined(DEVELOPMENT_TESTING)
-            imglayoutManager.overrideDualMonitor(false); // Simulate a monitor number
-        #else
-            imglayoutManager.detectScreens();
-        #endif
+        auto& imglayoutManager = ScreenLayoutManager::instance(); // Get your singleton instance
+#if defined(DEVELOPMENT_TESTING)
+        imglayoutManager.overrideDualMonitor(false); // Simulate a monitor number for testing
+#else
+        imglayoutManager.detectScreens(); // Detect actual screen setup
+#endif
 
         if (imglayoutManager.isSingleMonitor()) {
-        // Set up layout for single monitor
-            windowX = 150;
-            windowY = 150;
+            // Set up layout for single monitor (example coordinates)
+            windowX = (screenWidth - windowWidth) / 2; // Center horizontally
+            windowY = (screenHeight - windowHeight) / 2; // Center vertically
+            qDebug() << "[ImageWindow] Single monitor detected. Centering window.";
         } else {
-        // Configure for all of screen 1 in dual-monitor layout
+            // Configure for screen 1 in dual-monitor layout (example coordinates for left screen)
+            // Assuming primary screen is the left one for typical dual setup
             windowX = 5;
             windowY = 35;
+            qDebug() << "[ImageWindow] Dual monitor detected. Placing on primary screen (left).";
         }
 
     } else {
         // Portrait image (or square, handled as portrait for this logic)
-        qDebug() << "[ImageWindow] Image is Portrait (or Square).";
+        qDebug() << "[ImageWindow] Image is Portrait (or Square). Applying portrait window geometry.";
         // Use geometry approx. [930,35, width set by aspect ratio after height is calculated, 0.9*available height]
         windowY = 35;
         windowHeight = static_cast<int>(0.975 * screenHeight);
@@ -122,58 +152,81 @@ bool ImageWindow::loadImage() {
         QSize scaledImageSize = imageSize.scaled(QWIDGETSIZE_MAX, windowHeight, Qt::KeepAspectRatio);
         windowWidth = scaledImageSize.width();
 
-        // Position at 930 or what ever works best...
-        windowX = 1020;
+        // Position at a specific X coordinate for portrait on a dual monitor setup (e.g., right monitor)
+        // This might need refinement based on your exact dual-monitor layout
+        windowX = availableGeometry.x() + screenWidth - windowWidth - 50; // Place on the right side of the primary screen, or if it's dual, try second screen.
+        // This logic assumes `availableGeometry.x()` is 0 for the primary screen.
+        // For a truly second screen placement, you'd need QGuiApplication::screens()[1]->geometry().x()
+        // If you want to place it specifically on the *second* monitor, you'd need to check
+        // if QGuiApplication::screens().count() > 1 and then use QGuiApplication::screens()[1]->geometry().x()
+        // For simplicity, let's just make sure it stays within the current primary screen for now
+        // if (ScreenLayoutManager::instance().isDualMonitor() && QGuiApplication::screens().count() > 1) {
+        //     windowX = QGuiApplication::screens()[1]->geometry().x() + (QGuiApplication::screens()[1]->geometry().width() - windowWidth) / 2;
+        //     windowY = QGuiApplication::screens()[1]->geometry().y() + 35;
+        // } else {
+        //     windowX = (screenWidth - windowWidth) / 2; // Default to center if single monitor
+        // }
+        qDebug() << "[ImageWindow] Attempting to place portrait image at X:" << windowX;
     }
 
-    // Ensure scaling doesn't push parts off-screen with smaller percentages.
-    if (windowX + windowWidth > screenWidth) {
-        windowWidth = screenWidth - windowX;
+    // Ensure scaling doesn't push parts off-screen
+    // These checks ensure the calculated window won't extend beyond the primary screen's available area.
+    if (windowX < availableGeometry.x()) windowX = availableGeometry.x();
+    if (windowY < availableGeometry.y()) windowY = availableGeometry.y();
+    if (windowX + windowWidth > availableGeometry.x() + screenWidth) {
+        windowWidth = (availableGeometry.x() + screenWidth) - windowX;
     }
-    if (windowY + windowHeight > screenHeight) {
-        windowHeight = screenHeight - windowY;
+    if (windowY + windowHeight > availableGeometry.y() + screenHeight) {
+        windowHeight = (availableGeometry.y() + screenHeight) - windowY;
     }
 
-    // Set the window geometry
+    // Apply the calculated window geometry
     setGeometry(windowX, windowY, windowWidth, windowHeight);
     qDebug() << "[ImageWindow] Window geometry set to:" << windowX << "," << windowY << "," << windowWidth << "," << windowHeight;
-
-    // This is important for the image to be displayed correctly within the new window size
-    updateImageScaling();
-    return true;
 }
 
-void ImageWindow::updateImageScaling() {
-    if (m_pixmap.isNull()) return;
 
-    // Get the original image size
-    QSize imageSize = m_pixmap.size();
-
-    // Use the full pixmap size and let scrollbars handle overflow
-    m_imageLabel->setPixmap(m_pixmap);
-    m_imageLabel->adjustSize();
-
-    qDebug() << "[ImageWindow] Image set to original size:" << imageSize;
-}
-
+// This function is now the single point for displaying the scaled image.
 void ImageWindow::scaleImage() {
-    if (m_originalPixmap.isNull()) return;
-
-    // Use the scroll area's viewport size, adjusted for margins
-    QSize targetSize = m_scrollArea->viewport()->size();
-    // Account for scrollbars and margins
-    targetSize -= QSize(20, 20); // Approximate scrollbar width/height
-    if (targetSize.width() <= 0 || targetSize.height() <= 0) {
-        targetSize = this->size() - QSize(40, 40); // Fallback to window size minus margins
+    if (m_originalPixmap.isNull()) {
+        m_imageLabel->clear(); // Clear the label if no image is loaded
+        return;
     }
 
-    QPixmap scaledPixmap = m_originalPixmap.scaled(targetSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    // Get the size of the scroll area's viewport (the visible content area)
+    QSize viewportSize = m_scrollArea->viewport()->size();
+
+    // Fallback for when viewport size might not be fully determined yet (e.g., early in construction)
+    // We deduct some margin to account for potential scrollbars or window borders/frames.
+    if (viewportSize.width() <= 0 || viewportSize.height() <= 0) {
+        viewportSize = this->size() - QSize(20, 20); // Fallback to window size minus typical margins
+        if (viewportSize.width() <= 0 || viewportSize.height() <= 0) {
+            qDebug() << "[ImageWindow] Invalid viewport or window size for scaling. Skipping scale.";
+            return; // Cannot scale with invalid target size
+        }
+    }
+
+    // Scale the original pixmap to fit the viewport, maintaining aspect ratio.
+    QPixmap scaledPixmap = m_originalPixmap.scaled(viewportSize, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+
+    // Set the scaled pixmap to the label
     m_imageLabel->setPixmap(scaledPixmap);
-    m_imageLabel->resize(scaledPixmap.size()); // Adjust label to scaled size
-    qDebug() << "[ImageWindow] Image scaled to:" << scaledPixmap.size();
+
+    // IMPORTANT: Resize the QLabel itself to match the scaled pixmap's size.
+    // This is crucial because m_scrollArea->setWidgetResizable(false) means
+    // the label will not automatically fill the scroll area, but will take its
+    // preferred size (which is the size of its pixmap).
+    m_imageLabel->resize(scaledPixmap.size());
+
+    qDebug() << "[ImageWindow] Image scaled to viewport size:" << scaledPixmap.size();
 }
 
+// This event is triggered whenever the window is resized.
 void ImageWindow::resizeEvent(QResizeEvent *event) {
+    // Always call the base class implementation first.
     QMainWindow::resizeEvent(event);
+
+    // Re-scale the image to fit the new window size.
+    // This makes the image responsive to window resizing.
     scaleImage();
 }

@@ -788,13 +788,17 @@ void MainWindow::openVideoWindow(const QString &videoPath) {
 void MainWindow::openImageWindow(const QString &imagePath) {
     if (m_imageWindow) {
         m_imageWindow->close();
-        delete m_imageWindow;
+        // Qt::WA_DeleteOnClose means we don't need to manually delete here,
+        // but if not using that flag, you would: delete m_imageWindow;
         m_imageWindow = nullptr;
     }
-    m_imageWindow = new ImageWindow(imagePath);
-    m_imageWindow->setWindowTitle("Image: " + QFileInfo(imagePath).fileName());
 
-    QImage img(resolveAssetPath(imagePath));
+    // Create the ImageWindow. Its constructor will handle loading the image
+    // and setting its initial optimal geometry.
+    m_imageWindow = new ImageWindow(imagePath);
+//    m_imageWindow->setWindowTitle("Image: " + QFileInfo(imagePath).fileName());
+
+/*    QImage img(resolveAssetPath(imagePath));
     if (img.width() > img.height()) {
         m_imageWindow->setGeometry(300, 600, 800, 600);
     } else {
@@ -805,7 +809,7 @@ void MainWindow::openImageWindow(const QString &imagePath) {
         delete m_imageWindow;
         m_imageWindow = nullptr;
         return;
-    }
+    }*/
     m_imageWindow->setAttribute(Qt::WA_DeleteOnClose);
     connect(m_imageWindow, &QObject::destroyed, this, &MainWindow::resetImageWindow);
     m_imageWindow->show();
