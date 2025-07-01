@@ -786,30 +786,33 @@ void MainWindow::openVideoWindow(const QString &videoPath) {
 }
 
 void MainWindow::openImageWindow(const QString &imagePath) {
+    // Option 1: If window exists and is showing the same path, just bring to front (no recreation)
+    if (m_imageWindow && m_imageWindow->isVisible() && m_imageWindow->imagePath() == imagePath) {
+        m_imageWindow->raise(); // Bring to front
+        m_imageWindow->activateWindow(); // Give focus
+        return; // Exit, no need to create new window
+    }
+
+    // Option 2: If window exists but is showing *different* path, or not visible, delete it.
+    // Your existing close/delete logic is fine.
     if (m_imageWindow) {
         m_imageWindow->close();
-        // Qt::WA_DeleteOnClose means we don't need to manually delete here,
-        // but if not using that flag, you would: delete m_imageWindow;
-        m_imageWindow = nullptr;
+        // Assuming Qt::WA_DeleteOnClose is used, manual delete is not needed here.
+        m_imageWindow = nullptr; // Crucial to set to nullptr immediately to prevent dangling pointer
     }
 
-    // Create the ImageWindow. Its constructor will handle loading the image
-    // and setting its initial optimal geometry.
+    // ... rest of your code ...
     m_imageWindow = new ImageWindow(imagePath);
-//    m_imageWindow->setWindowTitle("Image: " + QFileInfo(imagePath).fileName());
+    // ... no setGeometry here now ...
 
-/*    QImage img(resolveAssetPath(imagePath));
-    if (img.width() > img.height()) {
-        m_imageWindow->setGeometry(300, 600, 800, 600);
-    } else {
-        m_imageWindow->setGeometry(1100, 100, 720, 1000);
-    }
-    if (!m_imageWindow->loadImage()) {
-        qWarning() << "[MainWindow] Failed to load image in ImageWindow:" << imagePath;
-        delete m_imageWindow;
-        m_imageWindow = nullptr;
-        return;
-    }*/
+    // Error handling for ImageWindow's internal loading is now in its constructor,
+    // so this check might become redundant unless ImageWindow::setImage() becomes public and flexible.
+    // if (!m_imageWindow->setImage(imagePath)) { // if you choose to make setImage public
+    //    qWarning() << "[MainWindow] Failed to load image in ImageWindow:" << imagePath;
+    //    m_imageWindow = nullptr;
+    //    return;
+    // }
+
     m_imageWindow->setAttribute(Qt::WA_DeleteOnClose);
     connect(m_imageWindow, &QObject::destroyed, this, &MainWindow::resetImageWindow);
     m_imageWindow->show();

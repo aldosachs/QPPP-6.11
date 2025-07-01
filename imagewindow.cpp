@@ -13,7 +13,7 @@
 ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
     : QMainWindow(parent),
     m_imagePath(imagePath),
-    m_initialGeometryApplied(false) // Initialize the flag
+    m_initialGeometryApplied(false)
 {
     setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
     setMinimumSize(720, 1000);
@@ -33,27 +33,74 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
 
     setCentralWidget(centralWidget);
 
-    // 1. Load the initial image data. This is crucial before geometry calculation.
+    if (!setImage(imagePath)) {
+        qWarning() << "[ImageWindow] Failed to load initial image in constructor:" << imagePath;
+        m_imageLabel->setText("Failed to load image.");
+    }
+
+    if (!m_originalPixmap.isNull() && !m_initialGeometryApplied) {
+        applyOptimalWindowGeometry();
+        m_initialGeometryApplied = true;
+    }
+
+    // ✨ REVERTED THIS CONNECTION ✨
+    // The previous attempt to connect to QWidget::resized was incorrect.
+    // We'll go back to the QTimer::singleShot for the very first scale.
+    QTimer::singleShot(0, this, &ImageWindow::scaleImage);
+
+    // The resizeEvent will handle all subsequent scaling after the window is shown and resized.
+}
+
+
+/*
+ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
+    : QMainWindow(parent),
+    m_imagePath(imagePath),
+    m_initialGeometryApplied(false) // Initialize the flag
+{
+    setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
+    // setMinimumSize(720, 1000); // You might consider removing this if applyOptimalWindowGeometry will always size it appropriately.
+    // Keeping it for now if you want a base minimum.
+
+    QWidget *centralWidget = new QWidget(this);
+    QVBoxLayout *layout = new QVBoxLayout(centralWidget);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    m_scrollArea = new QScrollArea(this);
+    m_scrollArea->setWidgetResizable(false);
+    m_scrollArea->setAlignment(Qt::AlignCenter);
+
+    m_imageLabel = new QLabel(this);
+    m_imageLabel->setAlignment(Qt::AlignCenter);
+    m_scrollArea->setWidget(m_imageLabel);
+    layout->addWidget(m_scrollArea);
+
+    setCentralWidget(centralWidget);
+
+    // 1. Load the initial image data synchronously.
     if (!setImage(imagePath)) {
         qWarning() << "[ImageWindow] Failed to load initial image in constructor:" << imagePath;
         m_imageLabel->setText("Failed to load image.");
     }
 
     // 2. Immediately apply the optimal geometry based on the loaded image.
-    // This happens *synchronously* during construction, BEFORE the window is shown.
-    if (!m_originalPixmap.isNull()) { // Only apply if an image was successfully loaded
+    // This happens synchronously DURING construction, BEFORE the window is shown.
+    if (!m_originalPixmap.isNull() && !m_initialGeometryApplied) { // Ensure flag is checked
         applyOptimalWindowGeometry();
-        m_initialGeometryApplied = true; // Mark as applied
+        m_initialGeometryApplied = true;
     }
 
-    // 3. Defer the *initial scaling* slightly.
-    // While geometry is set, the QScrollArea's viewport might still need
-    // a moment to report its final size accurately for the first scale.
-    QTimer::singleShot(0, this, &ImageWindow::scaleImage);
+    // 3. Defer the *initial scaling* to ensure the viewport is stable.
+    // Connect to the QScrollArea's `resized` signal to trigger scaling reliably
+    // after its viewport has settled due to geometry changes.
+    // This replaces the QTimer::singleShot for scaleImage.
+    connect(m_scrollArea->viewport(), &QWidget::resized, this, &ImageWindow::scaleImage, Qt::QueuedConnection);
 
-    // Note: The `MainWindow` will call `show()` *after* this constructor completes.
-    // By the time `show()` is called, the window's geometry will already be its optimal size and position.
-}
+    // After connecting, manually trigger scaleImage once immediately if window is already sized.
+    // This is useful if no resize event happens or if the window is shown directly.
+    // The QueuedConnection above will catch subsequent resizes.
+    scaleImage(); // Perform an initial scale based on current (might be default) geometry.
+} */
 
 /* ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
     : QMainWindow(parent),
