@@ -28,12 +28,12 @@ VideoWindow::VideoWindow(QWidget *parent)
 
     // --- Screen Layout Management ---
     auto& videolayoutManager = ScreenLayoutManager::instance();
-// Using preprocessor defines for build configurations is good.
-#if defined(DEVELOPMENT_TESTING)
-    videolayoutManager.overrideDualMonitor(true);
-#else
-    videolayoutManager.detectScreens();
-#endif
+    // Using preprocessor defines for build configurations is good.
+    #if defined(DEVELOPMENT_TESTING)
+        videolayoutManager.overrideDualMonitor(true);
+    #else
+        videolayoutManager.detectScreens();
+    #endif
 
     qDebug() << "[VideoWindow] -> isSingleMonitor() =" << videolayoutManager.isSingleMonitor();
     if (videolayoutManager.isSingleMonitor()) {
