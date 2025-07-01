@@ -15,6 +15,51 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
     m_imagePath(imagePath),
     m_initialGeometryApplied(false) // Initialize the flag
 {
+    setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
+    setMinimumSize(720, 1000);
+
+    QWidget *centralWidget = new QWidget(this);
+    QVBoxLayout *layout = new QVBoxLayout(centralWidget);
+    layout->setContentsMargins(0, 0, 0, 0);
+
+    m_scrollArea = new QScrollArea(this);
+    m_scrollArea->setWidgetResizable(false);
+    m_scrollArea->setAlignment(Qt::AlignCenter);
+
+    m_imageLabel = new QLabel(this);
+    m_imageLabel->setAlignment(Qt::AlignCenter);
+    m_scrollArea->setWidget(m_imageLabel);
+    layout->addWidget(m_scrollArea);
+
+    setCentralWidget(centralWidget);
+
+    // 1. Load the initial image data. This is crucial before geometry calculation.
+    if (!setImage(imagePath)) {
+        qWarning() << "[ImageWindow] Failed to load initial image in constructor:" << imagePath;
+        m_imageLabel->setText("Failed to load image.");
+    }
+
+    // 2. Immediately apply the optimal geometry based on the loaded image.
+    // This happens *synchronously* during construction, BEFORE the window is shown.
+    if (!m_originalPixmap.isNull()) { // Only apply if an image was successfully loaded
+        applyOptimalWindowGeometry();
+        m_initialGeometryApplied = true; // Mark as applied
+    }
+
+    // 3. Defer the *initial scaling* slightly.
+    // While geometry is set, the QScrollArea's viewport might still need
+    // a moment to report its final size accurately for the first scale.
+    QTimer::singleShot(0, this, &ImageWindow::scaleImage);
+
+    // Note: The `MainWindow` will call `show()` *after* this constructor completes.
+    // By the time `show()` is called, the window's geometry will already be its optimal size and position.
+}
+
+/* ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
+    : QMainWindow(parent),
+    m_imagePath(imagePath),
+    m_initialGeometryApplied(false) // Initialize the flag
+{
     // Set window title, including the image file name for better identification
     setWindowTitle("Image Viewer - " + QFileInfo(imagePath).fileName());
     setMinimumSize(720, 1000); // Consider if these minimums are always appropriate
@@ -53,7 +98,7 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
         }
         scaleImage(); // Always scale after geometry is set
     });
-}
+} */
 
 // Function to load and display a new image.
 // This function does NOT adjust the window's geometry.
