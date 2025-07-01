@@ -33,7 +33,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     auto& applayoutManager = ScreenLayoutManager::instance();
     #if defined(DEVELOPMENT_TESTING)
-        applayoutManager.overrideDualMonitor(true);
+        applayoutManager.overrideDualMonitor(false);
     #else
         applayoutManager.detectScreens();
     #endif
