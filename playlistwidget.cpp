@@ -167,14 +167,15 @@ void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
 
 void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
     m_selectionList->clear(); // Reset the list
+    int loopCount = 0; // Initialized to 0. This is what you need to update!
+
     QFileInfo fileInfo(mediaPath);
-    QString baseName = fileInfo.completeBaseName(); // e.g., "Take five - Paul Desmond"
-    QString folderPath = fileInfo.absolutePath();  // e.g., "C:/Users/lgoff/AppData/Roaming/QPlayer/assets/playlists/pieces/Take five"
-    QString relativePath = folderPath.mid(folderPath.indexOf("assets/playlists/pieces/")); // Extract relative path from base
+    QString baseName = fileInfo.completeBaseName();
+    QString folderPath = fileInfo.absolutePath();
+    QString relativePath = folderPath.mid(folderPath.indexOf("assets/playlists/pieces/"));
     QString loopFilePath = resolveAssetPath(relativePath + "/" + baseName + ".loops.json");
     qDebug() << "[PlaylistWidget] Loading loop data from:" << loopFilePath;
 
-    int loopCount = 0;
     if (QFile::exists(loopFilePath)) {
         QFile loopFile(loopFilePath);
         if (loopFile.open(QIODevice::ReadOnly)) {
@@ -187,6 +188,10 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
                 QString loadedPieceName = jsonObj["piece_name"].toString();
                 if (loadedPieceName == baseName) {
                     QJsonArray loops = jsonObj["loops"].toArray();
+
+                    // ✨✨ The FIX: Get the size of the array and update loopCount ✨✨
+                    loopCount = loops.size();
+
                     for (const QJsonValue &loopValue : loops) {
                         QJsonObject loopObj = loopValue.toObject();
                         QString loopId = loopObj["loop_id"].toString();
@@ -195,54 +200,51 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
                         QListWidgetItem *item = new QListWidgetItem(itemText, m_selectionList);
                         item->setData(Qt::UserRole, loopObj); // Store QJsonObject in the item
                         qDebug() << "[PlaylistWidget] Added loop item:" << itemText;
-                        loopCount++; // Increment for each valid loop
                     }
                 }
             }
         }
     }
-    // Update tab title with actual loop count✨
-//    QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+
+    // Now, loopCount will have the correct value from the JSON array size
     qDebug() << "loopCount = " << loopCount;
-    QString tabText = QString("🔈 %1 Preset Loops ").arg(loopCount);
-    m_hasPresetLoops = (false);
-    if (loopCount > 0) {
-        m_hasPresetLoops = (true);
+
+    QString tabText;
+    m_hasPresetLoops = (loopCount > 0); // Correctly set m_hasPresetLoops
+
+    if (m_hasPresetLoops) {
         tabText = QString("🔁 %1 Preset Loops ").arg(loopCount);
         m_tabWidget->setStyleSheet(
             "QTabBar::tab {"
-            "   background-color: black;"
-            "   color: green;"
-            "   padding: 1px;"
-            "   max-width: 150px;"
-            "   width:  130px;"
-            "   font-family: Calibri;"
-            "   font-size: 10pt;"
+            "    background-color: black;"
+            "    color: green;"
+            "    padding: 1px;"
+            "    max-width: 150px;"
+            "    width:  130px;"
+            "    font-family: Calibri;"
+            "    font-size: 10pt;"
             "}"
             "QTabBar::tab:selected {"
-               "   padding: 1px;"
-               "   background-color: #606060;"
-               "   color: lightgreen;"
-               "   font-weight: bold;"
+            "    padding: 1px;"
+            "    background-color: #606060;"
+            "    color: lightgreen;"
+            "    font-weight: bold;"
             "}"
-               "QTabBar::tab:!selected {"
-               "   padding: 1px;"
-               "   background-color: #201020;"
-               "   color: green;"
+            "QTabBar::tab:!selected {"
+            "    padding: 1px;"
+            "    background-color: #201020;"
+            "    color: green;"
             "}"
-        );
-    }
-/*    // try to set to ✨🔁
-    qDebug() << "loopCount = " << loopCount;
-    QString tabText = "Preset Loops";
-    if (loopCount == 0){
-        QString tabText = QString("Preset Loops - %1 Loops").arg(loopCount);
+            );
     } else {
-//        m_tabWidget->setStyleSheet("color: lightgreen;");
-        QString tabText = QString("✨ %1 Preset Loops 🔁").arg(loopCount);
+        // You should set a default text if no loops are found.
+        tabText = QString("🔈 No Preset Loops");
+        // You might want to reset the stylesheet here if needed
+        // m_tabWidget->setStyleSheet("");
     }
-*/
-    m_tabWidget->setTabText(1, tabText); // Index 1 for Preset Loops
+
+    // Update the tab title for the Preset Loops tab (index 1)
+    m_tabWidget->setTabText(1, tabText);
 }
 
 void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
