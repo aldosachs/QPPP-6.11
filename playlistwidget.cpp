@@ -308,7 +308,7 @@ void PlaylistWidget::handleSingleClick(QListWidgetItem *item) {
 }
 
 void PlaylistWidget::handleDoubleClick(QListWidgetItem *item) {
-    QString playlistPath = resolveAssetPath("assets/playlists/" + item->text());
+/*    QString playlistPath = resolveAssetPath("assets/playlists/" + item->text());
     if (QFile::exists(playlistPath)) {
         loadPlaylist(playlistPath);
         qDebug() << "\n[PlaylistWidget:95] Loaded playlist:" << playlistPath;
@@ -318,7 +318,7 @@ void PlaylistWidget::handleDoubleClick(QListWidgetItem *item) {
             scanForMedia(piecePath);
             emit mediaSelected(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
         }
-    }
+    }*/
 }
 
 void PlaylistWidget::scanForMedia(const QString &filePath) {

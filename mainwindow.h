@@ -32,7 +32,7 @@ protected:
     void keyPressEvent(QKeyEvent *event) override;
 
 private slots:
-    void loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
+//    void loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void playMedia();
     void pauseMedia();
