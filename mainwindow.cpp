@@ -884,7 +884,7 @@ void MainWindow::resetMediaState() {
     updateStemFaders(false);
     for (int i = 0; i < 6; ++i) {
         m_stemFaders[i]->setValue(70); // Reset to default value
-        m_faderLabels[i + 1]->setText("Trk \n" + QString::number(i + 1));
+        m_faderLabels[i + 1]->setText("Trk\n" + QString::number(i + 1));
     }
 
     // Reinitialize main player and audio output
@@ -1266,17 +1266,26 @@ void MainWindow::clear_m_playerUi(){
 
     // reset the stems widgets- before loading stems...
     // Reset stems faders
+    resetMediaState();
+/*
     updateStemFaders(false);
     for (int i = 0; i < 6; ++i) {
         m_stemFaders[i]->setValue(70); // Reset to default value
         m_faderLabels[i + 1]->setText("Trk \n" + QString::number(i + 1));
         m_stemFaders[i]->setEnabled(false);
+        m_stemFaders[i]->setStyleSheet(
+            "color: #222255;"
+            "background-color: #d0d0d0; "
+            "border: 1px solid #3399cc; "
+            "border-radius: 4px; "
+            "padding: 4px;"
+            );
     }
     qDeleteAll(m_stemPlayers);
     qDeleteAll(m_stemAudioOutputs);
     m_stemPlayers.clear();
     m_stemAudioOutputs.clear();
-    updateStemFaders(true);
+    updateStemFaders(true); */
 
     // reset the toolBar audio buttons
     m_audioFull->setChecked(false);
@@ -1292,6 +1301,7 @@ void MainWindow::loadStems() {
     QStringList fileNames = QFileDialog::getOpenFileNames(this, "Load Stem Files",
                         resolveAssetPath("assets/stems"), "Audio Files (*.wav)");
     if (fileNames.isEmpty()) return;
+
     int numStems = 0;
     clear_m_playerUi();
 
@@ -1325,6 +1335,7 @@ void MainWindow::loadStems() {
         }
 
         // Load stem files
+        updateStemFaders(true);
         for (int i = 0; i < qMin(fileNames.size(), 6); ++i) {
             QFileInfo fileInfo(fileNames[i]);
             QString baseName = fileInfo.fileName();
