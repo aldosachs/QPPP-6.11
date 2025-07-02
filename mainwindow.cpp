@@ -384,7 +384,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_player, &QMediaPlayer::positionChanged, this, &MainWindow::checkLoopPosition);
 
     connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithoutPlaying);
-    connect(m_playlistWidget, &PlaylistWidget::mediaSelected, this, &MainWindow::loadMedia);
+//    connect(m_playlistWidget, &PlaylistWidget::mediaSelected, this, &MainWindow::loadMedia);
     connect(m_masterFader, &QSlider::valueChanged, this, [this](int value) {
         m_audioOutput->setVolume(value / 100.0);
         if (m_currentMode == AudioMode::Stems) {
@@ -668,7 +668,7 @@ void MainWindow::selectAudioMode() {
         qDebug() << "[MainWindow] Audio mode: Stems";
     }
     if (m_currentMode != AudioMode::Stems) {
-        loadMedia(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
+        loadMediaWithoutPlaying(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
     }
 }
 
@@ -998,14 +998,18 @@ void MainWindow::checkLoopPosition(qint64 position) {
     }
 }
 
+/*
 void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths) {
     static QTimer debounceTimer;
     if (debounceTimer.isActive()) {
         qDebug() << "[MainWindow] Debouncing loadMedia call";
         return;
     }
+    resetMediaState();
+    clear_m_playerUi();
     debounceTimer.setSingleShot(true);
-    debounceTimer.start(1000);
+//    debounceTimer.start(1000);
+    debounceTimer.start(100);
 
     m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
     qDebug() << "[MainWindow] Loading media - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
@@ -1089,7 +1093,7 @@ void MainWindow::loadMedia(const QString &audioPath, const QString &videoPath, c
     m_currentAssetPaths = assetPaths;
     updateFileInfo(audioPath.isEmpty() ? videoPath : audioPath, audioPath, assetPaths);
     m_statusBar->showMessage("Playing: " + m_currentBaseName);
-}
+} */
 
 void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath,
                                          const QString &imagePath, const QStringList &assetPaths) {
@@ -1100,7 +1104,7 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
     }
 
     debounceTimer.setSingleShot(true);
-    debounceTimer.start(40); // 300ms debounce  and next singelShot was 310...
+    debounceTimer.start(40); // 300ms debounce  and next singleShot was 310...
     QTimer::singleShot(50, this, [this, audioPath, videoPath, imagePath, assetPaths](){
 
         m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
@@ -1151,13 +1155,16 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
         QString resolvedVideoPath = resolveAssetPath(videoPath);
 
         // Stop and clear existing players/windows
-        m_player->stop();
+        resetMediaState();
+        clear_m_playerUi();
+        //        qDeleteAll(m_stemPlayers);
+        //        qDeleteAll(m_stemAudioOutputs);
+        //        m_stemPlayers.clear();
+        //        m_stemAudioOutputs.clear();
+        //        updateStemFaders(false);
+        //        m_player->stop();
         m_player->setSource(QUrl());
-        qDeleteAll(m_stemPlayers);
-        qDeleteAll(m_stemAudioOutputs);
-        m_stemPlayers.clear();
-        m_stemAudioOutputs.clear();
-        updateStemFaders(false);
+
 
         if (m_videoWindow && (videoPath.isEmpty() || videoPath != m_currentVideoPath)) {
             m_videoWindow->close();
@@ -1348,7 +1355,7 @@ void MainWindow::loadStems() {
             m_stemPlayers.append(player);
             m_stemAudioOutputs.append(audioOutput);
 
-            m_faderLabels[i + 1]->setText(QString::number(i + 1) + "\n" + baseName);
+            m_faderLabels[i + 1]->setText("Trk "+(QString::number(i + 1)) + "\n" + baseName);
             numStems++;
             connect(m_stemFaders[i], &QSlider::valueChanged, this, [this, player, audioOutput, i](int value) {
                 if (player && player->audioOutput()) player->audioOutput()->setVolume(value / 100.0);
@@ -1357,7 +1364,7 @@ void MainWindow::loadStems() {
         }
 
         for (int i = fileNames.size(); i < 6; ++i) {
-            m_faderLabels[i + 1]->setText("Track " + QString::number(i + 1));
+            m_faderLabels[i + 1]->setText("Trk\n" + QString::number(i + 1));
         }
 
         for (int i = 0; i < m_stemPlayers.size(); ++i) {
