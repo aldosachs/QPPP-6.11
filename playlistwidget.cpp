@@ -119,9 +119,7 @@ void PlaylistWidget::nextItem() {
 }
 
 void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
-    m_selectionList->clear(); // Clear preset loops tab
-    m_tabWidget->setCurrentIndex(0); // Focus "Playlist Pieces" tab (index 0)
-    m_listWidget->clear();
+    resetPlaylistWidgets();
 
     QFile file(playlistPath);
     if (!file.open(QIODevice::ReadOnly | QIODevice::Text)) {
@@ -163,6 +161,28 @@ void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
     }
     updateTabStyles();
     emit playlistLoaded(); // Signal MainWindow
+}
+void PlaylistWidget::resetPlaylistWidgets() {
+    if (m_resettingWidgets) return;
+    m_resettingWidgets = true;
+
+    // Clear playlist widgets - go back to a restart state...
+    m_selectionList->clear();
+    m_listWidget->clear();
+
+    // Update the tab title for the Preset Loops tab (index 1)
+    updateTabStyles();
+    QString tabText;
+    tabText = QString("Playlist Pieces");
+    m_tabWidget->setTabText(0, tabText);
+    tabText = QString("🔈 No Preset Loops");
+    m_tabWidget->setTabText(1, tabText);
+    // Focus "Playlist Pieces" tab (index 0)
+    m_tabWidget->setCurrentIndex(0);
+    m_resettingWidgets = false;
+    // and after playlistwidgets are reset, clean up m_player ui in mainwindow
+    emit requestClearMainUi();
+    qDebug() << "[PlaylistWidget::resetPlaylistWidgets] -> triggered & complete...";
 }
 
 void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {

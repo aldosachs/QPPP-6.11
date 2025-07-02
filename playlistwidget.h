@@ -16,13 +16,16 @@ public:
     void updatePresetLoops(const QString &mediaPath);
     QListWidget *m_selectionList; // Selection tab
     bool m_hasPresetLoops;
+    bool m_resettingWidgets = false;
     void nextItem();
+    void resetPlaylistWidgets();
 
 signals:
     void mediaLoaded(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void mediaSelected(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void loopSelected(qint64 startTime, qint64 endTime); // New signal
     void playlistLoaded();
+    void requestClearMainUi();  // No need to know about MainWindow directly!
 
 private slots:
     void handleSingleClick(QListWidgetItem *item);

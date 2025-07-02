@@ -18,9 +18,15 @@ enum class AudioMode { Full, Backing, Split, NinetyPercent, Stems };
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
+
 public:
     explicit MainWindow(QWidget *parent = nullptr);
     ~MainWindow();
+
+    bool m_clearingUi = false;
+
+public slots:
+    void clear_m_playerUi();
 
 protected:
     void keyPressEvent(QKeyEvent *event) override;

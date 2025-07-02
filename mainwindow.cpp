@@ -221,7 +221,7 @@ MainWindow::MainWindow(QWidget *parent)
     for (int i = 0; i < 6; ++i) {
         QWidget *stemWrapper = new QWidget(this);
         QVBoxLayout *stemLayout = new QVBoxLayout(stemWrapper);
-        m_faderLabels[i + 1] = new QLabel("-" + QString::number(i + 1) + "-", this);
+        m_faderLabels[i + 1] = new QLabel("Trk\n" + QString::number(i + 1), this);
         m_stemFaders[i] = new QSlider(Qt::Vertical, this);
         m_stemFaders[i]->setRange(0, 100);
         m_stemFaders[i]->setValue(70);
@@ -398,6 +398,7 @@ MainWindow::MainWindow(QWidget *parent)
         m_playlistWidget->m_selectionList->clear();
     });
     connect(m_playlistWidget, &PlaylistWidget::loopSelected, this, &MainWindow::applyLoopSelection);
+    connect(m_playlistWidget, &PlaylistWidget::requestClearMainUi, this, &MainWindow::clear_m_playerUi);
 
     connect(m_progressSlider, &QSlider::sliderPressed, this, [this]() {
         m_isSeeking = true;
@@ -883,7 +884,7 @@ void MainWindow::resetMediaState() {
     updateStemFaders(false);
     for (int i = 0; i < 6; ++i) {
         m_stemFaders[i]->setValue(70); // Reset to default value
-        m_faderLabels[i + 1]->setText("Track " + QString::number(i + 1));
+        m_faderLabels[i + 1]->setText("Trk \n" + QString::number(i + 1));
     }
 
     // Reinitialize main player and audio output
@@ -1253,22 +1254,51 @@ void MainWindow::updateStemFaders(bool enable) {
     }
 }
 
-void MainWindow::loadStems() {
-    QStringList fileNames = QFileDialog::getOpenFileNames(this, "Load Stem Files",
-                        resolveAssetPath("assets/stems"), "Audio Files (*.wav)");
-    if (fileNames.isEmpty()) return;
+void MainWindow::clear_m_playerUi(){
+    if (m_clearingUi) {
+        qDebug() << "[MainWindow] Already clearing UI — skipping.";
+        return;  // prevent reentry
+    }
+    // set the boolean guard against infinite loops whilst cleaning up
+    m_clearingUi = true;
+    qDebug() << "[MainWindow] clear_m_playerUi triggered by PlaylistWidget";
+    m_fileInfoList->clear();
 
+    // reset the stems widgets- before loading stems...
+    // Reset stems faders
+    updateStemFaders(false);
+    for (int i = 0; i < 6; ++i) {
+        m_stemFaders[i]->setValue(70); // Reset to default value
+        m_faderLabels[i + 1]->setText("Trk \n" + QString::number(i + 1));
+        m_stemFaders[i]->setEnabled(false);
+    }
     qDeleteAll(m_stemPlayers);
     qDeleteAll(m_stemAudioOutputs);
     m_stemPlayers.clear();
     m_stemAudioOutputs.clear();
+    updateStemFaders(true);
 
-    m_currentMode = AudioMode::Stems;
+    // reset the toolBar audio buttons
     m_audioFull->setChecked(false);
     m_audioBkg->setChecked(false);
     m_audioSplit->setChecked(false);
     m_audio90pc->setChecked(false);
-    updateStemFaders(true);
+
+    // finished cleaning up - so reset the guard
+    m_clearingUi = false;
+}
+
+void MainWindow::loadStems() {
+    QStringList fileNames = QFileDialog::getOpenFileNames(this, "Load Stem Files",
+                        resolveAssetPath("assets/stems"), "Audio Files (*.wav)");
+    if (fileNames.isEmpty()) return;
+    int numStems = 0;
+    clear_m_playerUi();
+
+    // reset playlist ui widgets... before loading stems...
+    m_playlistWidget->resetPlaylistWidgets();
+
+    m_currentMode = AudioMode::Stems;
 
     // Get folder path and name from the first file
     if (!fileNames.isEmpty()) {
@@ -1308,6 +1338,7 @@ void MainWindow::loadStems() {
             m_stemAudioOutputs.append(audioOutput);
 
             m_faderLabels[i + 1]->setText(QString::number(i + 1) + "\n" + baseName);
+            numStems++;
             connect(m_stemFaders[i], &QSlider::valueChanged, this, [this, player, audioOutput, i](int value) {
                 if (player && player->audioOutput()) player->audioOutput()->setVolume(value / 100.0);
                 qDebug() << "[MainWindow] Stem" << i << "volume set to:" << value;
@@ -1323,7 +1354,9 @@ void MainWindow::loadStems() {
                 m_stemPlayers[i]->audioOutput()->setVolume(m_masterFader->value() / 100.0);
             }
         }
-
+        if (!folderPath.isEmpty()) {
+            m_fileInfoList->addItem("🎶 " + QString::number(numStems) + " audio stems loaded: " + folderPath);
+        }
         emit stemPlayersChanged(); // Trigger progress bar update
         m_statusBar->showMessage("Loaded " + QString::number(m_stemPlayers.size()) + " stems");
     }
