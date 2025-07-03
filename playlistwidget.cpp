@@ -319,6 +319,13 @@ void PlaylistWidget::handleDoubleClick(QListWidgetItem *item) {
             emit mediaSelected(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
         }
     }*/
+    static QTimer debounceTimer;
+    if (debounceTimer.isActive()) {
+        qDebug() << "[PlaylistWidget] Debouncing double click";
+        return;
+    }
+    debounceTimer.setSingleShot(true);
+    debounceTimer.start(300); // 300ms debounce
 }
 
 void PlaylistWidget::scanForMedia(const QString &filePath) {

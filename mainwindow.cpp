@@ -261,8 +261,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_loopEndButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_end.png")), "Set Loop End", this);
     m_loopClearButton = new QAction(QIcon(resolveAssetPath("assets/icons/loop_clear.png")), "Clear Loop", this);
     m_loopButton->setCheckable(true);
+    m_playbar->addAction(m_rewtostartButton);
     m_playbar->addAction(m_rewindButton);
     m_playbar->addAction(m_forwardButton);
+    m_playbar->addAction(m_fastfwdtoendButton);
     m_playbar->addAction(m_playButton);
     m_playbar->addAction(m_pauseButton);
     m_playbar->addAction(m_stopButton);
@@ -341,7 +343,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_beatles, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/Beatles-playlist.txt"));
     });
-    connect(m_beatles, &QAction::triggered, this, [=]() {
+    connect(m_windsynth, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/WindSynth-playlist.txt"));
     });
     connect(m_taotwang, &QAction::triggered, this, [=]() {
@@ -657,7 +659,7 @@ void MainWindow::rewind() {
 }
 
 void MainWindow::fastForward() {
-    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 500000 : m_player->position() + 500000;
+    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 5000 : m_player->position() + 5000;
     qint64 duration = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->duration() : m_player->duration();
     if (m_currentMode == AudioMode::Stems) {
         for (auto *player : m_stemPlayers) player->setPosition(pos > duration ? duration : pos);
@@ -668,7 +670,7 @@ void MainWindow::fastForward() {
 }
 
 void MainWindow::fastFwdToEnd() {
-    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 5000 : m_player->position() + 5000;
+    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 500000 : m_player->position() + 500000;
     qint64 duration = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->duration() : m_player->duration();
     if (m_currentMode == AudioMode::Stems) {
         for (auto *player : m_stemPlayers) player->setPosition(pos > duration ? duration : pos);
@@ -1228,10 +1230,17 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
         }
 
         if (!audioPath.isEmpty()) {
+            loadLoopData(audioPath); // Parse but don’t apply
+            emit updatePresetLoopsSignal(audioPath); // Trigger tab population
+        } else if (!videoPath.isEmpty()) {
+            loadLoopData(videoPath); // Parse but don’t apply
+            emit updatePresetLoopsSignal(videoPath); // Trigger tab population
+        }
+/*        if (!audioPath.isEmpty()) {
             loadLoopData(audioPath);
         } else if (!videoPath.isEmpty()) {
             loadLoopData(videoPath);
-        }
+        } */
 
         if (!imagePath.isEmpty() && QFile::exists(resolveAssetPath(imagePath))) {
             qDebug() << "[MainWindow] Creating image window for:" << imagePath;
