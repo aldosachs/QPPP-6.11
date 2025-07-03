@@ -40,8 +40,10 @@ private slots:
     void setLoopStart();
     void setLoopEnd();
     void clearLoop();
+    void rewToStart();
     void rewind();
     void fastForward();
+    void fastFwdToEnd();
     void checkLoopPosition(qint64 position);
     void updateLoopIcon(bool checked);
     void selectAudioMode();
@@ -87,8 +89,10 @@ private:
     QAction *m_playButton;
     QAction *m_pauseButton;
     QAction *m_stopButton;
-    QAction *m_rewindButton;
+    QAction *m_rewtostartButton;
     QAction *m_forwardButton;
+    QAction *m_rewindButton;
+    QAction *m_fastfwdtoendButton;
     QAction *m_loopButton;
     QAction *m_loopStartButton;
     QAction *m_loopEndButton;
@@ -105,6 +109,8 @@ private:
     QAction *m_openplaylistfolder;
     QAction *m_jazz;
     QAction *m_beatles;
+    QAction *m_taotwang;
+    QAction *m_windsynth;
     QAction *m_msb1;
     QAction *m_msb2;
     QAction *m_msb3;

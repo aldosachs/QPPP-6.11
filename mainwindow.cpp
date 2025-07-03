@@ -135,6 +135,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_jazz->setIcon(QIcon(resolveAssetPath("assets/icons/jazz.png")));
     m_beatles = new QAction("Beatles playlist", this);
     m_beatles->setIcon(QIcon(resolveAssetPath("assets/icons/beatles.png")));
+    m_windsynth = new QAction("Wind synth playlist", this);
+    m_windsynth->setIcon(QIcon(resolveAssetPath("assets/icons/windsynth(btn).png")));
+    m_taotwang = new QAction("Tao of twang playlist", this);
+    m_taotwang->setIcon(QIcon(resolveAssetPath("assets/icons/TaoOfTwangLogo(2).png")));
     m_msb1 = new QAction("MSB 1", this);
     m_msb1->setIcon(QIcon(resolveAssetPath("assets/icons/msb1.png")));
     m_msb2 = new QAction("MSB 2", this);
@@ -148,6 +152,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_openplaylistfolder->setCheckable(true);
     m_jazz->setCheckable(true);
     m_beatles->setCheckable(true);
+    m_taotwang->setCheckable(true);
+    m_windsynth->setCheckable(true);
     m_msb1->setCheckable(true);
     m_msb2->setCheckable(true);
     m_msb3->setCheckable(true);
@@ -156,6 +162,8 @@ MainWindow::MainWindow(QWidget *parent)
     playlistGroup->addAction(m_openplaylistfolder);
     playlistGroup->addAction(m_jazz);
     playlistGroup->addAction(m_beatles);
+    playlistGroup->addAction(m_windsynth);
+    playlistGroup->addAction(m_taotwang);
     playlistGroup->addAction(m_msb1);
     playlistGroup->addAction(m_msb2);
     playlistGroup->addAction(m_msb3);
@@ -241,8 +249,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_playbar = new QToolBar(this);
     m_playbar->setIconSize(QSize(16, 16));
+    m_rewtostartButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewindtostart.png")), "Rewind 5s", this);
     m_rewindButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewind.png")), "Rewind 5s", this);
     m_forwardButton = new QAction(QIcon(resolveAssetPath("assets/icons/forward.png")), "Forward 5s", this);
+    m_fastfwdtoendButton = new QAction(QIcon(resolveAssetPath("assets/icons/fastfwdtoend.png")), "Rewind 5s", this);
     m_playButton = new QAction(QIcon(resolveAssetPath("assets/icons/play.png")), "Play Audio", this);
     m_pauseButton = new QAction(QIcon(resolveAssetPath("assets/icons/pause.png")), "Pause Audio", this);
     m_stopButton = new QAction(QIcon(resolveAssetPath("assets/icons/stop.png")), "Stop Audio", this);
@@ -331,6 +341,12 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_beatles, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/Beatles-playlist.txt"));
     });
+    connect(m_beatles, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/WindSynth-playlist.txt"));
+    });
+    connect(m_taotwang, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/TaoOfTwang-playlist.txt"));
+    });
     connect(m_msb1, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB1-playlist.txt"));
     });
@@ -366,9 +382,10 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_loopStartButton, &QAction::triggered, this, &MainWindow::setLoopStart);
     connect(m_loopEndButton, &QAction::triggered, this, &MainWindow::setLoopEnd);
     connect(m_loopClearButton, &QAction::triggered, this, &MainWindow::clearLoop);
+    connect(m_rewtostartButton, &QAction::triggered, this, &MainWindow::rewToStart);
     connect(m_rewindButton, &QAction::triggered, this, &MainWindow::rewind);
     connect(m_forwardButton, &QAction::triggered, this, &MainWindow::fastForward);
-
+    connect(m_fastfwdtoendButton, &QAction::triggered, this, &MainWindow::fastFwdToEnd);
     connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
         if (!m_isSeeking && m_player->duration() > 0 && m_currentMode != AudioMode::Stems) {
             m_progressSlider->setValue((pos * 1000) / m_player->duration());
@@ -619,6 +636,15 @@ void MainWindow::clearLoop() {
     qDebug() << "[MainWindow] Loop cleared";
     updatemLoopLabels();
 }
+void MainWindow::rewToStart() {
+    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() - 5000 : m_player->position() - 5000;
+    if (m_currentMode == AudioMode::Stems) {
+        for (auto *player : m_stemPlayers) player->setPosition(0);
+    } else {
+        m_player->setPosition(0);
+    }
+    qDebug() << "[MainWindow] Rewind to start:" << ((m_currentMode == AudioMode::Stems) ? m_stemPlayers[0]->position() : m_player->position()) << "ms";
+}
 
 void MainWindow::rewind() {
     qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() - 5000 : m_player->position() - 5000;
@@ -631,6 +657,17 @@ void MainWindow::rewind() {
 }
 
 void MainWindow::fastForward() {
+    qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 500000 : m_player->position() + 500000;
+    qint64 duration = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->duration() : m_player->duration();
+    if (m_currentMode == AudioMode::Stems) {
+        for (auto *player : m_stemPlayers) player->setPosition(pos > duration ? duration : pos);
+    } else {
+        m_player->setPosition(pos > duration ? duration : pos);
+    }
+    qDebug() << "[MainWindow] Fast-forward to:" << ((m_currentMode == AudioMode::Stems) ? m_stemPlayers[0]->position() : m_player->position()) << "ms";
+}
+
+void MainWindow::fastFwdToEnd() {
     qint64 pos = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->position() + 5000 : m_player->position() + 5000;
     qint64 duration = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0]->duration() : m_player->duration();
     if (m_currentMode == AudioMode::Stems) {
