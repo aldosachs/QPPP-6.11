@@ -76,8 +76,10 @@ void VideoWindow::setupUI() {
     addToolBar(Qt::TopToolBarArea, vw_toolBar);
 
     // Actions
+    vw_rewtostartAction = new QAction(QIcon(resolveAssetPath("assets/icons/rewindtostart.png")), "Rewind to start...", this);
     vw_rewindAction = new QAction(QIcon(resolveAssetPath("assets/icons/rewind.png")), "Rewind", this);
     vw_forwardAction = new QAction(QIcon(resolveAssetPath("assets/icons/forward.png")), "Fast Forward", this);
+    vw_fastfwdtoendAction = new QAction(QIcon(resolveAssetPath("assets/icons/fastfwdtoend.png")), "FFwd to end of file", this);
     vw_playAction = new QAction(QIcon(resolveAssetPath("assets/icons/play.png")), "Play", this);
     vw_pauseAction = new QAction(QIcon(resolveAssetPath("assets/icons/pause.png")), "Pause", this);
     vw_stopAction = new QAction(QIcon(resolveAssetPath("assets/icons/stop.png")), "Stop", this);
@@ -88,8 +90,10 @@ void VideoWindow::setupUI() {
     vw_segLoopClearAction = new QAction(QIcon(resolveAssetPath("assets/icons/seg_loop_clear.png")), "Clear Loop", this);
 
     // Add actions to toolbar
+    vw_toolBar->addAction(vw_rewtostartAction);
     vw_toolBar->addAction(vw_rewindAction);
     vw_toolBar->addAction(vw_forwardAction);
+    vw_toolBar->addAction(vw_fastfwdtoendAction);
     vw_toolBar->addAction(vw_playAction);
     vw_toolBar->addAction(vw_pauseAction);
     vw_toolBar->addAction(vw_stopAction);
@@ -171,8 +175,10 @@ void VideoWindow::setupConnections() {
     connect(vw_playAction, &QAction::triggered, this, &VideoWindow::play);
     connect(vw_pauseAction, &QAction::triggered, this, &VideoWindow::pause);
     connect(vw_stopAction, &QAction::triggered, this, &VideoWindow::stop);
+    connect(vw_rewtostartAction, &QAction::triggered, this, &VideoWindow::rewToStart);
     connect(vw_rewindAction, &QAction::triggered, this, &VideoWindow::rewind);
     connect(vw_forwardAction, &QAction::triggered, this, &VideoWindow::fastForward);
+    connect(vw_fastfwdtoendAction, &QAction::triggered, this, &VideoWindow::fastfwdToEnd);
 
     // Track looping controls
     connect(vw_trackLoopAction, &QAction::toggled, this, &VideoWindow::updateTrackLoopIcon);
@@ -546,6 +552,13 @@ void VideoWindow::formatTime(qint64 milliseconds, QLabel* label) {
 /**
  * @brief Rewinds the video by a predefined amount.
  */
+void VideoWindow::rewToStart() {
+    if (vw_player && vw_player->source().isValid()) {
+        //qint64 pos = vw_player->position() - SEEK_AMOUNT_MS;
+        vw_player->setPosition(0);
+        qDebug() << "[VideoWindow] Rewind to start.";
+    }
+}
 void VideoWindow::rewind() {
     if (vw_player && vw_player->source().isValid()) {
         qint64 pos = vw_player->position() - SEEK_AMOUNT_MS;
@@ -563,6 +576,15 @@ void VideoWindow::fastForward() {
         qint64 duration = vw_player->duration();
         vw_player->setPosition(pos > duration ? duration : pos);
         qDebug() << "[VideoWindow] Fast-forward to:" << vw_player->position() << "ms";
+    }
+}
+
+void VideoWindow::fastfwdToEnd() {
+    if (vw_player && vw_player->source().isValid()) {
+        //qint64 pos = vw_player->position() + SEEK_AMOUNT_MS;
+        //qint64 duration = vw_player->duration();
+        vw_player->setPosition(9000000);
+        qDebug() << "[VideoWindow] Fast-forward to end of file...";
     }
 }
 

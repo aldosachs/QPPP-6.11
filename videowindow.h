@@ -52,7 +52,9 @@ private slots:
 
     // Playback control actions
     void rewind();
+    void rewToStart();
     void fastForward();
+    void fastfwdToEnd();
 
     // Player status updates
     void onPositionChanged(qint64 pos);
@@ -102,7 +104,9 @@ private:
     QAction *vw_segLoopEndAction = nullptr;
     QAction *vw_segLoopClearAction = nullptr;
     QAction *vw_rewindAction = nullptr;
+    QAction *vw_rewtostartAction = nullptr;
     QAction *vw_forwardAction = nullptr;
+    QAction *vw_fastfwdtoendAction = nullptr;
 
     QLabel *vw_segLoopStartLabel = nullptr;
     QLabel *vw_segLoopEndLabel = nullptr;
