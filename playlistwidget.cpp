@@ -53,6 +53,7 @@ void PlaylistWidget::updateTabStyles() {
         "   padding: 1px;"
         "   max-width: 150px;"
         "   width:  130px;"
+        "    height = 18px; "
         "   font-family: Calibri;"
         "   font-size: 10pt;"
         "}"
@@ -236,11 +237,12 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
         tabText = QString("🔁 %1 Preset Loops ").arg(loopCount);
         m_tabWidget->setStyleSheet(
             "QTabBar::tab {"
-            "    background-color: black;"
+            "    background-color: darkgray;"
             "    color: green;"
-            "    padding: 1px;"
+            "    padding: 2px;"
             "    max-width: 150px;"
             "    width:  130px;"
+            "    height = 24px; "
             "    font-family: Calibri;"
             "    font-size: 10pt;"
             "}"
@@ -258,7 +260,7 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
             );
     } else {
         // You should set a default text if no loops are found.
-        tabText = QString("🔈 No Preset Loops");
+        tabText = QString("-> No Preset Loops <-");
         // You might want to reset the stylesheet here if needed
         // m_tabWidget->setStyleSheet("");
     }
