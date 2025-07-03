@@ -249,10 +249,10 @@ MainWindow::MainWindow(QWidget *parent)
 
     m_playbar = new QToolBar(this);
     m_playbar->setIconSize(QSize(16, 16));
-    m_rewtostartButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewindtostart.png")), "Rewind 5s", this);
+    m_rewtostartButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewindtostart.png")), "Rewind to start...", this);
     m_rewindButton = new QAction(QIcon(resolveAssetPath("assets/icons/rewind.png")), "Rewind 5s", this);
     m_forwardButton = new QAction(QIcon(resolveAssetPath("assets/icons/forward.png")), "Forward 5s", this);
-    m_fastfwdtoendButton = new QAction(QIcon(resolveAssetPath("assets/icons/fastfwdtoend.png")), "Rewind 5s", this);
+    m_fastfwdtoendButton = new QAction(QIcon(resolveAssetPath("assets/icons/fastfwdtoend.png")), "FFwd to end of file", this);
     m_playButton = new QAction(QIcon(resolveAssetPath("assets/icons/play.png")), "Play Audio", this);
     m_pauseButton = new QAction(QIcon(resolveAssetPath("assets/icons/pause.png")), "Pause Audio", this);
     m_stopButton = new QAction(QIcon(resolveAssetPath("assets/icons/stop.png")), "Stop Audio", this);
