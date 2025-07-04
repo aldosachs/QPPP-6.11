@@ -180,12 +180,12 @@ MainWindow::MainWindow(QWidget *parent)
     m_loadstems = new QAction("Load stems from folder", this);
     m_loadstems->setIcon(QIcon(resolveAssetPath("assets/icons/equalizer_64.png")));
     settingsGroup->addAction(m_loadstems);
-    m_settings = new QAction("Settings", this);
-    m_settings->setIcon(QIcon(resolveAssetPath("assets/icons/settings.png")));
-    settingsGroup->addAction(m_settings);
     m_styles = new QAction("Select a theme", this);
     m_styles->setIcon(QIcon(resolveAssetPath("assets/icons/themes.png")));
     settingsGroup->addAction(m_styles);
+    m_settings = new QAction("Settings", this);
+    m_settings->setIcon(QIcon(resolveAssetPath("assets/icons/settings.png")));
+    settingsGroup->addAction(m_settings);
     m_controlBar->addActions(settingsGroup->actions());
     m_controlBar->addSeparator();
 
