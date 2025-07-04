@@ -139,6 +139,8 @@ MainWindow::MainWindow(QWidget *parent)
     m_windsynth->setIcon(QIcon(resolveAssetPath("assets/icons/windsynth(btn).png")));
     m_taotwang = new QAction("Tao of twang playlist", this);
     m_taotwang->setIcon(QIcon(resolveAssetPath("assets/icons/TaoOfTwangLogo(2).png")));
+    m_clasgtr = new QAction("Tao of twang playlist", this);
+    m_clasgtr->setIcon(QIcon(resolveAssetPath("assets/icons/clasgtr(btn).png")));
     m_msb1 = new QAction("MSB 1", this);
     m_msb1->setIcon(QIcon(resolveAssetPath("assets/icons/msb1.png")));
     m_msb2 = new QAction("MSB 2", this);
@@ -164,6 +166,7 @@ MainWindow::MainWindow(QWidget *parent)
     playlistGroup->addAction(m_beatles);
     playlistGroup->addAction(m_windsynth);
     playlistGroup->addAction(m_taotwang);
+    playlistGroup->addAction(m_clasgtr);
     playlistGroup->addAction(m_msb1);
     playlistGroup->addAction(m_msb2);
     playlistGroup->addAction(m_msb3);
@@ -348,6 +351,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_taotwang, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/TaoOfTwang-playlist.txt"));
+    });
+    connect(m_clasgtr, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/ClassicalGuitar-playlist.txt"));
     });
     connect(m_msb1, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB1-playlist.txt"));
