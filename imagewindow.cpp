@@ -125,11 +125,11 @@ void ImageWindow::applyOptimalWindowGeometry() {
         windowHeight = scaledImageSize.height();
 
         auto& imglayoutManager = ScreenLayoutManager::instance(); // Get your singleton instance
-#if defined(DEVELOPMENT_TESTING)
+    #if defined(DEVELOPMENT_TESTING)           // set this *once* in screenlayoutmanager.h
         imglayoutManager.overrideDualMonitor(false); // Simulate a monitor number for testing
-#else
+    #else
         imglayoutManager.detectScreens(); // Detect actual screen setup
-#endif
+    #endif
 
         if (imglayoutManager.isSingleMonitor()) {
             // Set up layout for single monitor (example coordinates)

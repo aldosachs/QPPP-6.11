@@ -32,7 +32,7 @@ MainWindow::MainWindow(QWidget *parent)
     setWindowTitle("QPlayerV009");
 
     auto& applayoutManager = ScreenLayoutManager::instance();
-    #if defined(DEVELOPMENT_TESTING)
+    #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
         applayoutManager.overrideDualMonitor(false);
     #else
         applayoutManager.detectScreens();

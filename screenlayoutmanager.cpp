@@ -4,7 +4,7 @@
 
 ScreenLayoutManager::ScreenLayoutManager(QObject *parent)
     : QObject(parent), m_dualMonitor(false), m_overrideActive(false)
-    //, m_overrideValue(false)
+    , m_overrideValue(false)
 {}
 
 ScreenLayoutManager& ScreenLayoutManager::instance() {
@@ -14,12 +14,16 @@ ScreenLayoutManager& ScreenLayoutManager::instance() {
 
 void ScreenLayoutManager::detectScreens() {
     if (m_overrideActive) {
-        return;
+        m_singleMonitor = (true);
+        m_dualMonitor = (false);
+
+    } else {
+        m_singleMonitor = (QGuiApplication::screens().count() == 1);
+        m_dualMonitor = (QGuiApplication::screens().count() >= 2);
+        qDebug() << "\nDetect screens --> m_singleMonitor = " << (QGuiApplication::screens().count() == 1);
+        qDebug() << "\nDetect screens --> m_dualMonitor = " << (QGuiApplication::screens().count() == 2);
     }
-    m_singleMonitor = (QGuiApplication::screens().count() == 1);
-    m_dualMonitor = (QGuiApplication::screens().count() == 2);
-    qDebug() << "\nDetect screens --> m_singleMonitor = " << (QGuiApplication::screens().count() == 1);
-    qDebug() << "\nDetect screens --> m_dualMonitor = " << (QGuiApplication::screens().count() == 2);
+    return;
 }
 
 void ScreenLayoutManager::overrideDualMonitor(bool overrideFlag) {
@@ -38,8 +42,8 @@ void ScreenLayoutManager::overrideDualMonitor(bool overrideFlag) {
 
 bool ScreenLayoutManager::isSingleMonitor() const {
     // this will be true for a single monitor, and when 'dual monitor' is being overridden
+    qDebug() << ">>>ScreenLayoutManager::isSingleMonitor = " << m_singleMonitor;
     return m_singleMonitor;
-
 }
 
 

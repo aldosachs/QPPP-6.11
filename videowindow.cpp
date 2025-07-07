@@ -29,7 +29,7 @@ VideoWindow::VideoWindow(QWidget *parent)
     // --- Screen Layout Management ---
     auto& videolayoutManager = ScreenLayoutManager::instance();
     // Using preprocessor defines for build configurations is good.
-    #if defined(DEVELOPMENT_TESTING)
+    #if defined(DEVELOPMENT_TESTING) // set this *once* in screenlayoutmanager.cpp
         videolayoutManager.overrideDualMonitor(false);
     #else
         videolayoutManager.detectScreens();
