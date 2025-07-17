@@ -42,7 +42,7 @@ VideoWindow::VideoWindow(QWidget *parent)
         qDebug() << "[VideoWindow] -> video single screen geometry set";
     } else {
         // Adjust for dual monitors
-        setGeometry(2950, 35, 800, 600);
+        setGeometry(2970, 35, 800, 600); // was 2950, 35, 800, 600...
         qDebug() << "[VideoWindow] -> video dual screen geometry set";
     }
 

@@ -350,7 +350,7 @@ MainWindow::MainWindow(QWidget *parent)
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/WindSynth-playlist.txt"));
     });
     connect(m_taotwang, &QAction::triggered, this, [=]() {
-        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/TaoOfTwang-playlist.txt"));
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/TaoOfTwang-02-playlist.txt"));
     });
     connect(m_clasgtr, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/ClassicalGuitar-playlist.txt"));
