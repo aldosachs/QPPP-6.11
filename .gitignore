@@ -12,6 +12,11 @@ Makefile
 *.so
 *.a
 
+#----- Backups and Deploy artefacts ---
+build*/
+docs*/
+deploy*/
+
 # ---- Qt Specific ----
 *.autosave
 *.qmake.stash

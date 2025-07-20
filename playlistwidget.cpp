@@ -143,9 +143,9 @@ void PlaylistWidget::loadPlaylist(const QString &playlistPath) {
         QString piecePath = QString("assets/playlists/pieces/%1/%2").arg(folder, fileName);
 
         QString fullPath = resolveAssetPath(piecePath);
-        qDebug() << "[PlaylistWidget:63:loadPlaylist] Piece--> " << fullPath;
+        qDebug() << "[PlaylistWidget:146:loadPlaylist] Piece--> " << fullPath;
         if (!QFile::exists(fullPath)) {
-            qWarning() << "[PlaylistWidget:65] File not found:" << fullPath;
+            qWarning() << "[PlaylistWidget:148] File not found:" << fullPath;
             continue;
         }
 
