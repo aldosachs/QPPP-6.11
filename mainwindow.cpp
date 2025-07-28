@@ -130,22 +130,48 @@ MainWindow::MainWindow(QWidget *parent)
     imageGroup->addAction(m_imageGuidetones);
     imageGroup->addAction(m_imageScalepatterns);
     m_controlBar->addActions(imageGroup->actions());
+    m_controlBar->addSeparator();
 
+    QActionGroup *settingsGroup = new QActionGroup(this);
+    m_openplaylistfolder = new QAction("Open play list...", this);
+    m_openplaylistfolder->setIcon(QIcon(resolveAssetPath("assets/icons/openplaylist.png")));
+    settingsGroup->addAction(m_openplaylistfolder);
+
+    m_loadstems = new QAction("Load stems from folder", this);
+    m_loadstems->setIcon(QIcon(resolveAssetPath("assets/icons/equalizer_64.png")));
+    settingsGroup->addAction(m_loadstems);
+
+    m_styles = new QAction("Select a theme", this);
+    m_styles->setIcon(QIcon(resolveAssetPath("assets/icons/themes.png")));
+    settingsGroup->addAction(m_styles);
+
+    m_settings = new QAction("Settings", this);
+    m_settings->setIcon(QIcon(resolveAssetPath("assets/icons/settings.png")));
+    settingsGroup->addAction(m_settings);
+
+    m_controlBar->addActions(settingsGroup->actions());
     m_controlBar->addSeparator();
 
     QActionGroup *playlistGroup = new QActionGroup(this);
-    m_openplaylistfolder = new QAction("Open play list...", this);
-    m_openplaylistfolder->setIcon(QIcon(resolveAssetPath("assets/icons/openplaylist.png")));
+
     m_jazz = new QAction("Jazz guitar practice", this);
     m_jazz->setIcon(QIcon(resolveAssetPath("assets/icons/jazz.png")));
+
     m_beatles = new QAction("Beatles playlist", this);
     m_beatles->setIcon(QIcon(resolveAssetPath("assets/icons/beatles.png")));
+
+    m_creedence = new QAction("CCR playlist", this);
+    m_creedence->setIcon(QIcon(resolveAssetPath("assets/icons/creedence.png")));
+
     m_windsynth = new QAction("Wind synth playlist", this);
     m_windsynth->setIcon(QIcon(resolveAssetPath("assets/icons/windsynth(btn).png")));
+
     m_taotwang = new QAction("Tao of twang playlist", this);
     m_taotwang->setIcon(QIcon(resolveAssetPath("assets/icons/TaoOfTwangLogo(2).png")));
-    m_clasgtr = new QAction("Tao of twang playlist", this);
+
+    m_clasgtr = new QAction("Classical guitar playlist", this);
     m_clasgtr->setIcon(QIcon(resolveAssetPath("assets/icons/clasgtr(btn).png")));
+
     m_msb1 = new QAction("MSB 1", this);
     m_msb1->setIcon(QIcon(resolveAssetPath("assets/icons/msb1.png")));
     m_msb2 = new QAction("MSB 2", this);
@@ -156,7 +182,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_msb4->setIcon(QIcon(resolveAssetPath("assets/icons/msb4.png")));
     m_msb5 = new QAction("MSB 5", this);
     m_msb5->setIcon(QIcon(resolveAssetPath("assets/icons/msb5.png")));
-    m_openplaylistfolder->setCheckable(true);
+//    m_openplaylistfolder->setCheckable(true);
     m_jazz->setCheckable(true);
     m_beatles->setCheckable(true);
     m_taotwang->setCheckable(true);
@@ -166,9 +192,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_msb3->setCheckable(true);
     m_msb4->setCheckable(true);
     m_msb5->setCheckable(true);
-    playlistGroup->addAction(m_openplaylistfolder);
+
     playlistGroup->addAction(m_jazz);
     playlistGroup->addAction(m_beatles);
+    playlistGroup->addAction(m_creedence);
     playlistGroup->addAction(m_windsynth);
     playlistGroup->addAction(m_taotwang);
     playlistGroup->addAction(m_clasgtr);
@@ -178,20 +205,6 @@ MainWindow::MainWindow(QWidget *parent)
     playlistGroup->addAction(m_msb4);
     playlistGroup->addAction(m_msb5);
     m_controlBar->addActions(playlistGroup->actions());
-
-    m_controlBar->addSeparator();
-
-    QActionGroup *settingsGroup = new QActionGroup(this);
-    m_loadstems = new QAction("Load stems from folder", this);
-    m_loadstems->setIcon(QIcon(resolveAssetPath("assets/icons/equalizer_64.png")));
-    settingsGroup->addAction(m_loadstems);
-    m_styles = new QAction("Select a theme", this);
-    m_styles->setIcon(QIcon(resolveAssetPath("assets/icons/themes.png")));
-    settingsGroup->addAction(m_styles);
-    m_settings = new QAction("Settings", this);
-    m_settings->setIcon(QIcon(resolveAssetPath("assets/icons/settings.png")));
-    settingsGroup->addAction(m_settings);
-    m_controlBar->addActions(settingsGroup->actions());
     m_controlBar->addSeparator();
 
     mainLayout->addWidget(m_controlBar);
@@ -350,6 +363,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_beatles, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/Beatles-playlist.txt"));
+    });
+    connect(m_creedence, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/CCR-playlist.txt"));
     });
     connect(m_windsynth, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/WindSynth-playlist.txt"));

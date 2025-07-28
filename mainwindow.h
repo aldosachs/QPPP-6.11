@@ -109,6 +109,7 @@ private:
     QAction *m_openplaylistfolder;
     QAction *m_jazz;
     QAction *m_beatles;
+    QAction *m_creedence;
     QAction *m_taotwang;
     QAction *m_windsynth;
     QAction *m_clasgtr;
