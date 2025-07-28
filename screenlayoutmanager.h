@@ -10,6 +10,8 @@
 #define DEVELOPMENT_TESTING false;  // simulate single monitor when more
                                     // than one monitors are present???
 
+#define HARD_CODED_SINGLE_MONITOR false; // force single monitor mode
+
 class ScreenLayoutManager : public QObject
 {
     Q_OBJECT

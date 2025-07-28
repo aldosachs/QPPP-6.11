@@ -38,6 +38,11 @@ MainWindow::MainWindow(QWidget *parent)
         applayoutManager.detectScreens();
     #endif
 
+#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+        setGeometry(5, 35, 1020, 520);
+        qDebug() << "[MainWindow l.35] -> *FORCED* single screen = (5, 35, 960, 520)";
+#endif
+
     if (applayoutManager.isSingleMonitor()) {
         setGeometry(5, 35, 1020, 520);
         qDebug() << "[MainWindow l.35] -> app single screen = (5, 35, 960, 520)";

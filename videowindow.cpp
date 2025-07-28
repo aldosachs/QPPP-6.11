@@ -35,6 +35,11 @@ VideoWindow::VideoWindow(QWidget *parent)
         videolayoutManager.detectScreens();
     #endif
 
+#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+        setGeometry(220, 300, 800, 600);
+        qDebug() << "[VideoWindow] -> video single screen geometry *FORCED*";
+#endif
+
     qDebug() << "[VideoWindow] -> isSingleMonitor() =" << videolayoutManager.isSingleMonitor();
     if (videolayoutManager.isSingleMonitor()) {
         // Adjust for single monitor
