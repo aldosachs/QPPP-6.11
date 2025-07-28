@@ -6,8 +6,10 @@
 
 
 inline QString resolveAssetPath(const QString &relativePath) {
-    QString base = "C:/Users/aldos/AppData/Roaming/QPlayer"; // Hardcoded for testing
-//    QString base = "E:/"; // Hardcoded for testing
+    QString base = "D:/Users/aldos/AppData/Roaming/QPlayer";
+// Hardcoded for testing
+//    QString base = "C:/Users/aldos/AppData/Roaming/QPlayer";
+//    QString base = "E:/";
     return QDir(base).filePath(relativePath);
 }
 
