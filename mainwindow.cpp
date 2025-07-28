@@ -46,10 +46,10 @@ MainWindow::MainWindow(QWidget *parent)
         qDebug() << "[MainWindow l.39] -> app dual screen = (1940, 35, 960, 520)";
     }
 
-#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+/* #if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
     setGeometry(5, 35, 1020, 520);
     qDebug() << "[MainWindow l.43] -> *FORCED* single screen = (5, 35, 960, 520)";
-#endif
+#endif */
 
     QIcon icon(resolveAssetPath("assets/icons/QP-icon.png"));
     setWindowIcon(icon);

@@ -46,10 +46,10 @@ VideoWindow::VideoWindow(QWidget *parent)
         qDebug() << "[VideoWindow] -> video dual screen geometry set";
     }
 
-#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+/*#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
     setGeometry(220, 300, 800, 600);
     qDebug() << "[VideoWindow] -> video single screen geometry *FORCED*";
-#endif
+#endif  */
 
     setCentralWidget(vw_videoWidget); // Set the video widget as the central widget
 
