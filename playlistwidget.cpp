@@ -209,7 +209,7 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
                 if (loadedPieceName == baseName) {
                     QJsonArray loops = jsonObj["loops"].toArray();
 
-                    // ✨✨ The FIX: Get the size of the array and update loopCount ✨✨
+                    // get the size of the array and update loopCount
                     loopCount = loops.size();
 
                     for (const QJsonValue &loopValue : loops) {
@@ -257,13 +257,13 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
             "}"
             );
     } else {
-        // You should set a default text if no loops are found.
+        // This sets a msg if no loops are found.
         tabText = QString("-> No Preset Loops <-");
-        // You might want to reset the stylesheet here if needed
+        // can reset the stylesheet here if needed
         // m_tabWidget->setStyleSheet("");
     }
 
-    // Update the tab title for the Preset Loops tab (index 1)
+    // update the tab title for the 'Preset Loops' tab (index 1)
     m_tabWidget->setTabText(1, tabText);
 }
 
@@ -308,17 +308,6 @@ void PlaylistWidget::handleSingleClick(QListWidgetItem *item) {
 }
 
 void PlaylistWidget::handleDoubleClick(QListWidgetItem *item) {
-/*    QString playlistPath = resolveAssetPath("assets/playlists/" + item->text());
-    if (QFile::exists(playlistPath)) {
-        loadPlaylist(playlistPath);
-        qDebug() << "\n[PlaylistWidget:95] Loaded playlist:" << playlistPath;
-    } else {
-        QString piecePath = item->data(Qt::UserRole).toString();
-        if (!piecePath.isEmpty()) {
-            scanForMedia(piecePath);
-            emit mediaSelected(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
-        }
-    }*/
     static QTimer debounceTimer;
     if (debounceTimer.isActive()) {
         qDebug() << "[PlaylistWidget] Debouncing double click";
