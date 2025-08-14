@@ -24,6 +24,7 @@ public:
     ~MainWindow();
 
     bool m_clearingUi = false;
+    QListWidget *m_fileInfoList;
 
 public slots:
     void clear_m_playerUi();
@@ -80,7 +81,7 @@ private:
     QToolBar *m_controlBar;
     QToolBar *m_playbar;
     QStatusBar *m_statusBar;
-    QListWidget *m_fileInfoList;
+//    QListWidget *m_fileInfoList;
     PlaylistWidget *m_playlistWidget;
     QSlider *m_progressSlider = nullptr;
     QLabel *m_elapsedLabel = nullptr;
