@@ -109,7 +109,7 @@ void PlaylistWidget::updateTabStyles() {
 void PlaylistWidget::nextItem() {
     qDebug() << "[PlaylistWidget] Moving to next item";
     // Logic to select the next item in your playlist (e.g., QList or QTableWidget)
-    // Example: If using a QListWidget
+    // Something like:
     // QListWidget *list = findChild<QListWidget*>("yourListWidgetName");
     // if (list) {
     //     int nextRow = (list->currentRow() + 1) % list->count();
@@ -324,6 +324,8 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     QString audioPath, videoPath, imagePath;
     QStringList assetPaths;
 
+    QStringList audioVariants; // Map of mode -> file path
+
     qDebug() << "[PlaylistWidget] Scanning for media - filePath:" << filePath
              << "fullBaseName:" << fullBaseName
              << "folderPath:" << folderPath;
@@ -338,9 +340,40 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     // Check for audio or video
     if (fileInfo.suffix().toLower() == "mp3") {
         audioPath = filePath;
+        audioVariants["full"] = filePath;
     } else if (fileInfo.suffix().toLower() == "mp4") {
         videoPath = filePath;
     }
+    // Scan for audio variants
+    QStringList audioFilters = {
+        fullBaseName + "_full.mp3",
+        fullBaseName + "_backing.mp3",
+        fullBaseName + "_split.mp3",
+        fullBaseName + "_90pc.mp3"
+    };
+
+    dir.setNameFilters(audioFilters);
+    QFileInfoList audioFiles = dir.entryInfoList(QDir::Files | QDir::NoDotAndDotDot);
+    for (const QFileInfo &audioFile : audioFiles) {
+        QString audioFilePath = audioFile.absoluteFilePath().replace(QDir::currentPath() + "/", "");
+        QString fileName = audioFile.fileName();
+
+        // Determine audio type from filename
+        if (fileName.contains("_full.mp3")) {
+            audioVariants["full"] = audioFilePath;
+        } else if (fileName.contains("_backing.mp3")) {
+            audioVariants["backing"] = audioFilePath;
+        } else if (fileName.contains("_split.mp3")) {
+            audioVariants["split"] = audioFilePath;
+        } else if (fileName.contains("_90pc.mp3")) {
+            audioVariants["90pc"] = audioFilePath;
+        }
+
+        qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
+    }
+
+    // Reset filters for image scanning
+    dir.setNameFilters(QStringList());
 
     // Check for default image
     if (!audioPath.isEmpty() || !videoPath.isEmpty()) {
@@ -378,10 +411,15 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     m_currentVideoPath = videoPath;
     m_currentImagePath = imagePath;
     m_currentAssetPaths = assetPaths;
+
+    // Store audio variants
+    m_currentAudioVariants = audioVariants;
+
     qDebug() << "[PlaylistWidget] Audio:" << audioPath
              << "Video:" << videoPath
              << "Image:" << imagePath
              << "Assets:" << assetPaths;
 
-    emit mediaLoaded(audioPath, videoPath, imagePath, assetPaths);
+    // emit mediaLoaded(audioPath, videoPath, imagePath, assetPaths);
+    emit mediaLoaded(audioPath, videoPath, imagePath, assetPaths, audioVariants);
 }

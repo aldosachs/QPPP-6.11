@@ -430,6 +430,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_player, &QMediaPlayer::positionChanged, this, &MainWindow::checkLoopPosition);
 
     connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithoutPlaying);
+    connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithAudioVariants);
 //    connect(m_playlistWidget, &PlaylistWidget::mediaSelected, this, &MainWindow::loadMedia);
     connect(m_masterFader, &QSlider::valueChanged, this, [this](int value) {
         m_audioOutput->setVolume(value / 100.0);
@@ -550,6 +551,10 @@ void MainWindow::onMediaFailed() {
     if (m_playlistWidget) {
         m_playlistWidget->nextItem(); // Assuming PlaylistWidget has a nextItem() method
     }
+}
+
+void MainWindow::loadMediaWithAudioVariants();{
+    qDebug() << "[MainWindow] called loadMediaWithAudioVariants";
 }
 
 void MainWindow::loadStyleSheetFromFile(const QString &filePath) {
@@ -998,7 +1003,7 @@ void MainWindow::loadLoopData(const QString &mediaPath) {
                         qint64 startTime = loopObj["loop_start_time"].toInt();
                         qint64 endTime = loopObj["loop_end_time"].toInt();
                         qDebug() << "[MainWindow] Loaded loop:" << loopId << description << startTime << endTime;
-                        // No immediate application—let PlaylistWidget handle it
+                        // No immediate application — PlaylistWidget handles this...
                     }
                 }
             }
@@ -1236,28 +1241,7 @@ void MainWindow::clear_m_playerUi(){
     qDebug() << "[MainWindow] clear_m_playerUi triggered by PlaylistWidget";
     m_fileInfoList->clear();
 
-    // reset the stems widgets- before loading stems...
-    // Reset stems faders
     resetMediaState();
-/*
-    updateStemFaders(false);
-    for (int i = 0; i < 6; ++i) {
-        m_stemFaders[i]->setValue(70); // Reset to default value
-        m_faderLabels[i + 1]->setText("Trk \n" + QString::number(i + 1));
-        m_stemFaders[i]->setEnabled(false);
-        m_stemFaders[i]->setStyleSheet(
-            "color: #222255;"
-            "background-color: #d0d0d0; "
-            "border: 1px solid #3399cc; "
-            "border-radius: 4px; "
-            "padding: 4px;"
-            );
-    }
-    qDeleteAll(m_stemPlayers);
-    qDeleteAll(m_stemAudioOutputs);
-    m_stemPlayers.clear();
-    m_stemAudioOutputs.clear();
-    updateStemFaders(true); */
 
     // reset the toolBar audio buttons
     m_audioFull->setChecked(false);
