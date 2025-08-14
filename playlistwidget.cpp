@@ -5,12 +5,14 @@
 #include <QTextStream>
 #include <QDebug>
 #include <QDir>
+#include <QMap>
 #include <QTabWidget>
 #include <QListWidgetItem>
 #include <QMediaPlayer>
 #include <QTimer>
 #include <QCoreApplication>
 #include <QStringList>
+#include <QList>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
@@ -324,7 +326,7 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     QString audioPath, videoPath, imagePath;
     QStringList assetPaths;
 
-    QStringList audioVariants; // Map of mode -> file path
+    QMap<QString, QString> audioVariants; // Map of mode -> file path
 
     qDebug() << "[PlaylistWidget] Scanning for media - filePath:" << filePath
              << "fullBaseName:" << fullBaseName
@@ -346,7 +348,7 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     }
     // Scan for audio variants
     QStringList audioFilters = {
-        fullBaseName + "_full.mp3",
+        fullBaseName + ".mp3",  // assume the [base name+.mp3] is the full track (no need for the redundant "_full" extension)
         fullBaseName + "_backing.mp3",
         fullBaseName + "_split.mp3",
         fullBaseName + "_90pc.mp3"
@@ -359,17 +361,21 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
         QString fileName = audioFile.fileName();
 
         // Determine audio type from filename
-        if (fileName.contains("_full.mp3")) {
+        if (fileName.contains(".mp3")) {   // assume the [base name+.mp3] is the full track, other types have [base name+_type.mp3] naming...
             audioVariants["full"] = audioFilePath;
+            qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
         } else if (fileName.contains("_backing.mp3")) {
             audioVariants["backing"] = audioFilePath;
+            qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
         } else if (fileName.contains("_split.mp3")) {
             audioVariants["split"] = audioFilePath;
+            qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
         } else if (fileName.contains("_90pc.mp3")) {
             audioVariants["90pc"] = audioFilePath;
+            qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
         }
 
-        qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
+        // qDebug() << "[PlaylistWidget] Found audio variant:" << fileName << "->" << audioFilePath;
     }
 
     // Reset filters for image scanning
@@ -390,6 +396,7 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
         qDebug() << "[PlaylistWidget] Default image checked:" << defaultImageFilename
                  << "Result:" << imagePath;
     }
+
 
     // Check for variant images
     QStringList filters = {

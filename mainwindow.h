@@ -34,7 +34,7 @@ protected:
 private slots:
 //    void loadMedia(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
     void loadMediaWithoutPlaying(const QString &audioPath, const QString &videoPath, const QString &imagePath, const QStringList &assetPaths);
-    void loadMediaWithAudioVariants();
+//    void loadMediaWithAudioVariants();
     void playMedia();
     void pauseMedia();
     void stopMedia();

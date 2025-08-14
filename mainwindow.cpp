@@ -430,7 +430,8 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_player, &QMediaPlayer::positionChanged, this, &MainWindow::checkLoopPosition);
 
     connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithoutPlaying);
-    connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithAudioVariants);
+    connect(m_playlistWidget, &PlaylistWidget::mediaLoaded, this, &MainWindow::loadMediaWithoutPlaying);
+            //&MainWindow::loadMediaWithAudioVariants);
 //    connect(m_playlistWidget, &PlaylistWidget::mediaSelected, this, &MainWindow::loadMedia);
     connect(m_masterFader, &QSlider::valueChanged, this, [this](int value) {
         m_audioOutput->setVolume(value / 100.0);
@@ -553,9 +554,9 @@ void MainWindow::onMediaFailed() {
     }
 }
 
-void MainWindow::loadMediaWithAudioVariants();{
-    qDebug() << "[MainWindow] called loadMediaWithAudioVariants";
-}
+//void MainWindow::loadMediaWithAudioVariants();{
+//    qDebug() << "[MainWindow] called loadMediaWithAudioVariants";
+//}
 
 void MainWindow::loadStyleSheetFromFile(const QString &filePath) {
     QFile file(filePath);
