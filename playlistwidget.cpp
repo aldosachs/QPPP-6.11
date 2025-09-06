@@ -359,6 +359,7 @@ void PlaylistWidget::scanForMedia(const QString &filePath) {
     for (const QFileInfo &audioFile : audioFiles) {
         QString audioFilePath = audioFile.absoluteFilePath().replace(QDir::currentPath() + "/", "");
         QString fileName = audioFile.fileName();
+        qDebug() << "[PlaylistWidget] Found audio file " << fileName << "->" << audioFilePath;
 
         // Determine audio type from filename
         if (fileName.contains(".mp3")) {   // assume the [base name+.mp3] is the full track, other types have [base name+_type.mp3] naming...

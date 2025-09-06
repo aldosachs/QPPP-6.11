@@ -718,22 +718,88 @@ void MainWindow::updateLoopIcon(bool checked) {
 }
 
 void MainWindow::selectAudioMode() {
+
+// this should check for running video and not allow audio buttons to foul it up!!!
+//    if (!QFile::exists (resolveAssetPath(m_currentAudioPath))){
+//        qDebug() << "[MainWindow 724] not seeing a valid audio file, returning...";
+//        return;
+//    }
+    // is video running?
+    // need to at some point allow backing track in support of video lessons...
+    if (m_videoWindow){
+        qDebug() << "[MainWindow 733] m_videoWindow is TRUE, returning...";
+        return;
+    }
+    // if stems running - leave mode as Stems and exit
+    if (m_currentMode == AudioMode::Stems){
+        qDebug() << "[MainWindow 723] selectAudioMode in stems, returning...";
+        return;
+    }
+    QStringList knownParts = {"_backing", "_split", "_90pc"};  // could be others in the future, like _110, or _80pc
+    qDebug() << "[MainWindow:722] m_currentAudioPath: " << m_currentAudioPath;
+    QFileInfo fileInfo(m_currentAudioPath);
+    QString dirPath = fileInfo.path();
+    QString baseName = fileInfo.completeBaseName();
+    QString extension = fileInfo.suffix();
+    //check to see if other suffixes have been added, if so strip them out...
+    for (const QString& part : knownParts) {
+        if (baseName.endsWith(part)) {
+            baseName.chop(part.length());  // Remove the suffix
+            break;
+        }
+    }
     if (m_audioFull->isChecked()) {
         m_currentMode = AudioMode::Full;
         updateStemFaders(false);
         qDebug() << "[MainWindow] Audio mode: Full track";
+
+        QString newFile = dirPath + "/" + baseName + "." + extension;
+        qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace.mp3"
+        m_currentAudioPath = newFile;                        // "full" doesn't need suffix...
+        m_fileInfoList->addItem("🎶 Audio: " + newFile);
     } else if (m_audioBkg->isChecked()) {
         m_currentMode = AudioMode::Backing;
         updateStemFaders(false);
         qDebug() << "[MainWindow] Audio mode: Backing track";
+        // we want to add in the '_backing.mp3'
+        QString auType = {"_backing"};
+        QString newFile = dirPath + "/" + baseName + auType + "." + extension;
+        if (QFile::exists (resolveAssetPath(newFile))){
+            qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace_backing.mp3"
+            m_currentAudioPath = newFile;
+            m_fileInfoList->addItem("🎶 Audio: " + newFile);
+        } else {
+            qDebug() << "File " << newFile << " does not exist";
+        }
+
     } else if (m_audioSplit->isChecked()) {
         m_currentMode = AudioMode::Split;
         updateStemFaders(false);
         qDebug() << "[MainWindow] Audio mode: Split stereo";
+        // we want to add in the '_split.mp3'
+        QString auType = {"_split"};
+        QString newFile = dirPath + "/" + baseName + auType + "." + extension;
+        if (QFile::exists (resolveAssetPath(newFile))){
+            qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace_split.mp3"
+            m_currentAudioPath = newFile;
+            m_fileInfoList->addItem("🎶 Audio: " + newFile);
+        } else {
+            qDebug() << "File " << newFile << " does not exist";
+        }
     } else if (m_audio90pc->isChecked()) {
         m_currentMode = AudioMode::NinetyPercent;
         updateStemFaders(false);
-        qDebug() << "[MainWindow] Audio mode: 90% speed";
+        qDebug() << "[MainWindow:749] Audio mode: 90% track" << m_currentAudioPath;
+        // we want to add in the '_90pc.mp3'
+        QString auType = {"_90pc"};
+        QString newFile = dirPath + "/" + baseName + auType + "." + extension;
+        if (QFile::exists (resolveAssetPath(newFile))){
+            qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace_90pc.mp3"
+            m_currentAudioPath = newFile;
+            m_fileInfoList->addItem("🎶 Audio: " + newFile);
+        } else {
+            qDebug() << "File " << newFile << " does not exist";
+        }
     } else {
         m_currentMode = AudioMode::Stems;
         updateStemFaders(true);
@@ -925,6 +991,7 @@ void MainWindow::updateFileInfo(const QString &filePath, const QString &audioPat
 
 void MainWindow::resetMediaState() {
     qDebug() << "[MainWindow] Resetting media state";
+//    m_fileInfoList->clear();
     // Reset loop settings
     m_loopStartMs = -1;
     m_loopEndMs = -1;
@@ -1083,7 +1150,7 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
     QTimer::singleShot(50, this, [this, audioPath, videoPath, imagePath, assetPaths](){
 
         m_currentBaseName = QFileInfo(audioPath.isEmpty() ? videoPath : audioPath).baseName().split("_")[0];
-        qDebug() << "[MainWindow] Loading media without playing - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
+        qDebug() << "[MainWindow->line 1114] Loading media without playing - audio:" << audioPath << "video:" << videoPath << "imagePath:" << imagePath << "assets:" << assetPaths;
 
         // Check for preset loops before clearing file info
         m_hasPresetLoops = false;
@@ -1105,6 +1172,7 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
         QFileInfo fileInfo(resolveAssetPath(audioPath.isEmpty() ? videoPath : audioPath));
         if (!audioPath.isEmpty()) {
             m_fileInfoList->addItem("🎶 Audio: " + QFileInfo(audioPath).fileName());
+            //m_fileInfoList->addItem();
         }
         if (m_hasPresetLoops) {
             m_fileInfoList->addItem("ℹ️ Preset loops available - Check Preset Loops tab!");

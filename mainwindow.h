@@ -81,7 +81,6 @@ private:
     QToolBar *m_controlBar;
     QToolBar *m_playbar;
     QStatusBar *m_statusBar;
-//    QListWidget *m_fileInfoList;
     PlaylistWidget *m_playlistWidget;
     QSlider *m_progressSlider = nullptr;
     QLabel *m_elapsedLabel = nullptr;
