@@ -719,11 +719,6 @@ void MainWindow::updateLoopIcon(bool checked) {
 
 void MainWindow::selectAudioMode() {
 
-// this should check for running video and not allow audio buttons to foul it up!!!
-//    if (!QFile::exists (resolveAssetPath(m_currentAudioPath))){
-//        qDebug() << "[MainWindow 724] not seeing a valid audio file, returning...";
-//        return;
-//    }
     // is video running?
     // need to at some point allow backing track in support of video lessons...
     if (m_videoWindow){
@@ -925,33 +920,18 @@ void MainWindow::openVideoWindow(const QString &videoPath) {
 }
 
 void MainWindow::openImageWindow(const QString &imagePath) {
-    // Option 1: If window exists and is showing the same path, just bring to front (no recreation)
+    // if window exists and is showing the same path, just bring to front (no recreation)
     if (m_imageWindow && m_imageWindow->isVisible() && m_imageWindow->imagePath() == imagePath) {
-        //m_imageWindow->raise(); // Bring to front
-        //m_imageWindow->activateWindow(); // Give focus
         qDebug() << "[MainWindow] 👍 skipping - same image already set";
         return; // Exit, no need to create new window
     }
 
-    // Option 2: If window exists but is showing *different* path, or not visible, delete it.
-    // Your existing close/delete logic is fine.
     if (m_imageWindow) {
         m_imageWindow->close();
-        // Assuming Qt::WA_DeleteOnClose is used, manual delete is not needed here.
-        m_imageWindow = nullptr; // Crucial to set to nullptr immediately to prevent dangling pointer
+        m_imageWindow = nullptr; // set to nullptr to prevent dangling pointer
     }
 
-    // ... rest of your code ...
     m_imageWindow = new ImageWindow(imagePath);
-    // ... no setGeometry here now ...
-
-    // Error handling for ImageWindow's internal loading is now in its constructor,
-    // so this check might become redundant unless ImageWindow::setImage() becomes public and flexible.
-    // if (!m_imageWindow->setImage(imagePath)) { // if you choose to make setImage public
-    //    qWarning() << "[MainWindow] Failed to load image in ImageWindow:" << imagePath;
-    //    m_imageWindow = nullptr;
-    //    return;
-    // }
 
     m_imageWindow->setAttribute(Qt::WA_DeleteOnClose);
     connect(m_imageWindow, &QObject::destroyed, this, &MainWindow::resetImageWindow);
@@ -991,7 +971,6 @@ void MainWindow::updateFileInfo(const QString &filePath, const QString &audioPat
 
 void MainWindow::resetMediaState() {
     qDebug() << "[MainWindow] Resetting media state";
-//    m_fileInfoList->clear();
     // Reset loop settings
     m_loopStartMs = -1;
     m_loopEndMs = -1;
