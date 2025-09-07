@@ -1,6 +1,8 @@
 cmake_minimum_required(VERSION 3.19)
 project(QPlayerV009 LANGUAGES CXX)
 
+##set(CMAKE_PREFIX_PATH "set CMAKE_PREFIX_PATH=D:/Qt/6.9.2/mingw_64/lib/cmake")
+
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
