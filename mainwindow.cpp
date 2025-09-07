@@ -1306,11 +1306,35 @@ void MainWindow::clear_m_playerUi(){
     // finished cleaning up - so reset the guard
     m_clearingUi = false;
 }
+// Helper to clean up stem players
+void MainWindow::clearStemPlayers() {
+    for (auto *player : m_stemPlayers) {
+        if (player) {
+            player->stop();
+            player->deleteLater(); // schedule safe deletion
+        }
+    }
+    m_stemPlayers.clear();
+
+    for (auto *output : m_stemAudioOutputs) {
+        if (output) {
+            output->deleteLater();
+        }
+    }
+    m_stemAudioOutputs.clear();
+
+    // Reset fader labels
+    for (int i = 0; i < 6; ++i) {
+        m_faderLabels[i + 1]->setText("Trk\n" + QString::number(i + 1));
+        m_stemFaders[i]->setValue(100); // or reset to default
+    }
+}
 
 void MainWindow::loadStems() {
     QStringList fileNames = QFileDialog::getOpenFileNames(this, "Load Stem Files",
                         resolveAssetPath("assets/stems"), "Audio Files (*.wav)");
     if (fileNames.isEmpty()) return;
+    clearStemPlayers();   // 🚀 clear any previously loaded stems
 
     int numStems = 0;
     clear_m_playerUi();
