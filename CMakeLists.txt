@@ -1,13 +1,18 @@
 cmake_minimum_required(VERSION 3.19)
 project(QPlayerV009 LANGUAGES CXX)
 
-##set(CMAKE_PREFIX_PATH "set CMAKE_PREFIX_PATH=D:/Qt/6.9.2/mingw_64/lib/cmake")
+# Set Qt install path if needed (Windows/macOS)
+if(WIN32)
+    set(CMAKE_PREFIX_PATH "D:/Qt/6.9.2/mingw_64/lib/cmake")
+elseif(APPLE)
+    set(CMAKE_PREFIX_PATH "/Users/aldosachs/Qt/6.9.2/macos/lib/cmake")
+endif()
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 6.5 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets)
+find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets)
 
 qt_standard_project_setup()
 
@@ -24,9 +29,9 @@ qt_add_executable(QPlayerV009
 
 target_link_libraries(QPlayerV009
     PRIVATE
-        Qt::Core
-        Qt::Gui
-        Qt::Widgets
+        Qt6::Core
+        Qt6::Gui
+        Qt6::Widgets
         Qt6::Multimedia
         Qt6::MultimediaWidgets
 )
@@ -39,6 +44,7 @@ install(TARGETS QPlayerV009
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
 )
 
+# macOS deploy script (optional, harmless on Windows)
 qt_generate_deploy_app_script(
     TARGET QPlayerV009
     OUTPUT_SCRIPT deploy_script
