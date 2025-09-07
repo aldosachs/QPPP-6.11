@@ -1306,6 +1306,7 @@ void MainWindow::clear_m_playerUi(){
     // finished cleaning up - so reset the guard
     m_clearingUi = false;
 }
+
 // Helper to clean up stem players
 void MainWindow::clearStemPlayers() {
     for (auto *player : m_stemPlayers) {
