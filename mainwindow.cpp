@@ -51,6 +51,7 @@ MainWindow::MainWindow(QWidget *parent)
     qDebug() << "[MainWindow l.51] -> *FORCED* single screen = (5, 35, 960, 520)";
 #endif */
 
+    // this gets lost after deploying app ????
     QIcon icon(resolveAssetPath("assets/icons/QP-icon.png"));
     setWindowIcon(icon);
     qDebug() << "[MainWindow] icon set - path:" << resolveAssetPath("assets/icons/QP-icon.png");
@@ -172,6 +173,9 @@ MainWindow::MainWindow(QWidget *parent)
     m_clasgtr = new QAction("Classical guitar playlist", this);
     m_clasgtr->setIcon(QIcon(resolveAssetPath("assets/icons/clasgtr(btn).png")));
 
+    m_direstraits = new QAction("Dire Straits playlist", this);
+    m_direstraits->setIcon(QIcon(resolveAssetPath("assets/icons/DS_Dire_Straits.png")));
+
     m_msb1 = new QAction("MSB 1", this);
     m_msb1->setIcon(QIcon(resolveAssetPath("assets/icons/msb1.png")));
     m_msb2 = new QAction("MSB 2", this);
@@ -199,6 +203,7 @@ MainWindow::MainWindow(QWidget *parent)
     playlistGroup->addAction(m_windsynth);
     playlistGroup->addAction(m_taotwang);
     playlistGroup->addAction(m_clasgtr);
+    playlistGroup->addAction(m_direstraits);
     playlistGroup->addAction(m_msb1);
     playlistGroup->addAction(m_msb2);
     playlistGroup->addAction(m_msb3);
@@ -375,6 +380,9 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_clasgtr, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/ClassicalGuitar-playlist.txt"));
+    });
+    connect(m_direstraits, &QAction::triggered, this, [=]() {
+        m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/Sultans of swing - JustinGuitar.txt"));
     });
     connect(m_msb1, &QAction::triggered, this, [=]() {
         m_playlistWidget->loadPlaylist(resolveAssetPath("assets/playlists/MSB1-playlist.txt"));
@@ -554,10 +562,6 @@ void MainWindow::onMediaFailed() {
     }
 }
 
-//void MainWindow::loadMediaWithAudioVariants();{
-//    qDebug() << "[MainWindow] called loadMediaWithAudioVariants";
-//}
-
 void MainWindow::loadStyleSheetFromFile(const QString &filePath) {
     QFile file(filePath);
     qDebug() << "[MW l.466] loadstylesheet called with: " << filePath;
@@ -589,11 +593,13 @@ void MainWindow::playMedia() {
                 qDebug() << "[MainWindow] Already playing";
             }
         } else {
-            qWarning() << "[MainWindow] Cannot play due to error or invalid state:" << m_player->errorString();
-            m_statusBar->showMessage("Error: Cannot play media - " + m_player->errorString());
+            // qWarning() << "[MainWindow] Cannot play due to error or invalid state:" << m_player->errorString();
+            // m_statusBar->showMessage("Error: Cannot play media - " + m_player->errorString());
+            m_statusBar->showMessage("Once playback starts - use <spacebar> to pause and play audio files...");
         }
     }
 }
+
 
 void MainWindow::pauseMedia() {
     qDebug() << "[MainWindow] Pausing media";
@@ -756,7 +762,7 @@ void MainWindow::selectAudioMode() {
         m_currentMode = AudioMode::Backing;
         updateStemFaders(false);
         qDebug() << "[MainWindow] Audio mode: Backing track";
-        // we want to add in the '_backing.mp3'
+        // we're adding in the '_backing.mp3'
         QString auType = {"_backing"};
         QString newFile = dirPath + "/" + baseName + auType + "." + extension;
         if (QFile::exists (resolveAssetPath(newFile))){
@@ -771,7 +777,7 @@ void MainWindow::selectAudioMode() {
         m_currentMode = AudioMode::Split;
         updateStemFaders(false);
         qDebug() << "[MainWindow] Audio mode: Split stereo";
-        // we want to add in the '_split.mp3'
+        // we're adding in the '_split.mp3'
         QString auType = {"_split"};
         QString newFile = dirPath + "/" + baseName + auType + "." + extension;
         if (QFile::exists (resolveAssetPath(newFile))){
@@ -785,7 +791,7 @@ void MainWindow::selectAudioMode() {
         m_currentMode = AudioMode::NinetyPercent;
         updateStemFaders(false);
         qDebug() << "[MainWindow:749] Audio mode: 90% track" << m_currentAudioPath;
-        // we want to add in the '_90pc.mp3'
+        // we're adding in the '_90pc.mp3'
         QString auType = {"_90pc"};
         QString newFile = dirPath + "/" + baseName + auType + "." + extension;
         if (QFile::exists (resolveAssetPath(newFile))){
@@ -903,7 +909,7 @@ void MainWindow::createMenus() {
         qDebug() << "[MainWindow] Help clicked";
     });
     QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
-        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9\nA multimedia player for musicians.");
+        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9\n06-Sep-2025...\nA multimedia player for musicians.");
     });
 }
 

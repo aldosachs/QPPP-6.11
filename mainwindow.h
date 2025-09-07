@@ -114,6 +114,7 @@ private:
     QAction *m_taotwang;
     QAction *m_windsynth;
     QAction *m_clasgtr;
+    QAction *m_direstraits;
     QAction *m_msb1;
     QAction *m_msb2;
     QAction *m_msb3;
