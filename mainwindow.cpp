@@ -909,7 +909,7 @@ void MainWindow::createMenus() {
         qDebug() << "[MainWindow] Help clicked";
     });
     QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
-        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9\n06-Sep-2025...\nA multimedia player for musicians.");
+        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9aa\n09-Sep-2025...\nA multimedia player for musicians.");
     });
 }
 
