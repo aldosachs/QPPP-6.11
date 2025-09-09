@@ -70,7 +70,7 @@ MainWindow::MainWindow(QWidget *parent)
         if (QFile::exists(fallbackStyle)) {
             loadStyleSheetFromFile(fallbackStyle);
         } else {
-            qDebug() << "[Theme] No saved or fallback style found. Using default Qt styling.";
+            qDebug() << "[Theme] No saved or fallback style found. Using default QPlayer styling.";
         }
     }
 
@@ -854,7 +854,7 @@ void MainWindow::selectImageType() {
         openImageWindow(resolveAssetPath(imagePath));
     } else {
         qDebug() << "[MainWindow] No valid image found for:" << imagePath;
-        m_statusBar->showMessage("Error: Image not found");
+        m_statusBar->showMessage("Alert: Image not found");
         if (m_imageWindow) {
             m_imageWindow->close();
             delete m_imageWindow;

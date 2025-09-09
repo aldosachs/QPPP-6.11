@@ -267,6 +267,7 @@ void PlaylistWidget::updatePresetLoops(const QString &mediaPath) {
 
     // update the tab title for the 'Preset Loops' tab (index 1)
     m_tabWidget->setTabText(1, tabText);
+    updateTabStyles();
 }
 
 void PlaylistWidget::handleLoopSelection(QListWidgetItem *item) {
