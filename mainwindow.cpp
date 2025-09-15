@@ -92,6 +92,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_audioBkg = new QAction("Bkg", this);
     m_audioSplit = new QAction("Split", this);
     m_audio90pc = new QAction("90%", this);
+    m_audio80pc = new QAction("80%", this);
     m_audioFull->setIcon(QIcon(resolveAssetPath("assets/icons/fulltrack.png")));
     m_audioBkg->setIcon(QIcon(resolveAssetPath("assets/icons/backingtrack.png")));
     m_audioSplit->setIcon(QIcon(resolveAssetPath("assets/icons/splittrack.png")));
@@ -101,6 +102,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_audioBkg->setCheckable(true);
     m_audioSplit->setCheckable(true);
     m_audio90pc->setCheckable(true);
+    m_audio80pc->setCheckable(true);
     m_audioFull->setChecked(true);
     audioGroup->addAction(m_audioFull);
     audioGroup->addAction(m_audioBkg);
@@ -806,7 +808,7 @@ void MainWindow::selectAudioMode() {
     } else if (m_audio80pc->isChecked()) {
         m_currentMode = AudioMode::EightyPercent;
         updateStemFaders(false);
-        qDebug() << "[MainWindow:749] Audio mode: 90% track" << m_currentAudioPath;
+        qDebug() << "[MainWindow:749] Audio mode: 80% track" << m_currentAudioPath;
         // we're adding in the '_80pc.mp3'
         QString auType = {"_80pc"};
         QString newFile = dirPath + "/" + baseName + auType + "." + extension;
@@ -1318,6 +1320,7 @@ void MainWindow::clear_m_playerUi(){
     m_audioBkg->setChecked(false);
     m_audioSplit->setChecked(false);
     m_audio90pc->setChecked(false);
+    m_audio80pc->setChecked(false);
 
     // finished cleaning up - so reset the guard
     m_clearingUi = false;
