@@ -96,6 +96,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_audioBkg->setIcon(QIcon(resolveAssetPath("assets/icons/backingtrack.png")));
     m_audioSplit->setIcon(QIcon(resolveAssetPath("assets/icons/splittrack.png")));
     m_audio90pc->setIcon(QIcon(resolveAssetPath("assets/icons/90pctrack.png")));
+    m_audio80pc->setIcon(QIcon(resolveAssetPath("assets/icons/80pctrack.png")));
     m_audioFull->setCheckable(true);
     m_audioBkg->setCheckable(true);
     m_audioSplit->setCheckable(true);
@@ -105,6 +106,7 @@ MainWindow::MainWindow(QWidget *parent)
     audioGroup->addAction(m_audioBkg);
     audioGroup->addAction(m_audioSplit);
     audioGroup->addAction(m_audio90pc);
+    audioGroup->addAction(m_audio80pc);
     m_controlBar->addActions(audioGroup->actions());
     m_controlBar->addSeparator();
 
@@ -736,7 +738,7 @@ void MainWindow::selectAudioMode() {
         qDebug() << "[MainWindow 723] selectAudioMode in stems, returning...";
         return;
     }
-    QStringList knownParts = {"_backing", "_split", "_90pc"};  // could be others in the future, like _110, or _80pc
+    QStringList knownParts = {"_backing", "_split", "_90pc", "_80pc"};  // could be others in the future, like _110, or _80pc
     qDebug() << "[MainWindow:722] m_currentAudioPath: " << m_currentAudioPath;
     QFileInfo fileInfo(m_currentAudioPath);
     QString dirPath = fileInfo.path();
@@ -796,6 +798,20 @@ void MainWindow::selectAudioMode() {
         QString newFile = dirPath + "/" + baseName + auType + "." + extension;
         if (QFile::exists (resolveAssetPath(newFile))){
             qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace_90pc.mp3"
+            m_currentAudioPath = newFile;
+            m_fileInfoList->addItem("🎶 Audio: " + newFile);
+        } else {
+            qDebug() << "File " << newFile << " does not exist";
+        }
+    } else if (m_audio80pc->isChecked()) {
+        m_currentMode = AudioMode::EightyPercent;
+        updateStemFaders(false);
+        qDebug() << "[MainWindow:749] Audio mode: 90% track" << m_currentAudioPath;
+        // we're adding in the '_80pc.mp3'
+        QString auType = {"_80pc"};
+        QString newFile = dirPath + "/" + baseName + auType + "." + extension;
+        if (QFile::exists (resolveAssetPath(newFile))){
+            qDebug() << "[MainWindow:766] newFile:" << newFile;  // Output: "Amazing Grace_80pc.mp3"
             m_currentAudioPath = newFile;
             m_fileInfoList->addItem("🎶 Audio: " + newFile);
         } else {

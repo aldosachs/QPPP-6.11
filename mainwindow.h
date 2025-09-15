@@ -14,7 +14,7 @@
 #include "imagewindow.h"
 #include "playlistwidget.h"
 
-enum class AudioMode { Full, Backing, Split, NinetyPercent, Stems };
+enum class AudioMode { Full, Backing, Split, NinetyPercent, EightyPercent, Stems };
 
 class MainWindow : public QMainWindow {
     Q_OBJECT
@@ -103,6 +103,7 @@ private:
     QAction *m_audioBkg;
     QAction *m_audioSplit;
     QAction *m_audio90pc;
+    QAction *m_audio80pc;
     QAction *m_imageStandard;
     QAction *m_imageLeadsheet;
     QAction *m_imageChordsheet;
