@@ -27,7 +27,7 @@ VideoWindow::VideoWindow(QWidget *parent)
     vw_player->setVideoOutput(vw_videoWidget);
 
     // --- Screen Layout Management ---
-    auto& videolayoutManager = ScreenLayoutManager::instance();
+/*    auto& videolayoutManager = ScreenLayoutManager::instance();
     // Using preprocessor defines for build configurations is good.
     #if defined(DEVELOPMENT_TESTING) // set this *once* in screenlayoutmanager.cpp
         videolayoutManager.overrideDualMonitor(false);
@@ -46,11 +46,12 @@ VideoWindow::VideoWindow(QWidget *parent)
         qDebug() << "[VideoWindow] -> video dual screen geometry set";
     }
 
-/*#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
-    setGeometry(220, 300, 800, 600);
-    qDebug() << "[VideoWindow] -> video single screen geometry *FORCED*";
-#endif  */
-
+//#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+//    setGeometry(220, 300, 800, 600);
+//    qDebug() << "[VideoWindow] -> video single screen geometry *FORCED*";
+//#endif
+*/
+    setGeometry(1100, 35, 800, 600);
     setCentralWidget(vw_videoWidget); // Set the video widget as the central widget
 
     setupUI();       // Call helper to set up all UI elements
