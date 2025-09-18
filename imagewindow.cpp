@@ -134,12 +134,12 @@ void ImageWindow::applyOptimalWindowGeometry() {
         if (imglayoutManager.isSingleMonitor()) {
             // Set up layout for single monitor (example coordinates)
             windowX = (screenWidth - windowWidth) / 2; // Center horizontally
-            windowY = (screenHeight - windowHeight) / 2; // Center vertically
+            windowY = ((screenHeight - windowHeight) / 2)-200; // Center vertically, offset by 200
             qDebug() << "[ImageWindow] Single monitor detected. Centering window.";
         } else {
-            // Configure for screen 1 in dual-monitor layout (example coordinates for left screen)
+            // Configure for screen 2 in dual-monitor layout (example coordinates for left screen)
             // Assuming primary screen is the left one for typical dual setup
-            windowX = 5;
+            windowX = 1940;
             windowY = 35;
             qDebug() << "[ImageWindow] Dual monitor detected. Placing on primary screen (left).";
         }
