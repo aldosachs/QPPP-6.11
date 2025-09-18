@@ -30,8 +30,8 @@ MainWindow::MainWindow(QWidget *parent)
             m_loopEndMs(-1), m_currentBaseName("") {
 
     setWindowTitle("QPlayerV010");
-
-    auto& applayoutManager = ScreenLayoutManager::instance();
+    setGeometry(5, 35, 1020, 520);
+/*    auto& applayoutManager = ScreenLayoutManager::instance();
     #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
         applayoutManager.overrideDualMonitor(false);
     #else
@@ -46,11 +46,11 @@ MainWindow::MainWindow(QWidget *parent)
         qDebug() << "[MainWindow l.46] -> app dual screen = (1940, 35, 960, 520)";
     }
 
-/* #if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
-    setGeometry(5, 35, 1020, 520);
-    qDebug() << "[MainWindow l.51] -> *FORCED* single screen = (5, 35, 960, 520)";
-#endif */
-
+// #if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
+//    setGeometry(5, 35, 1020, 520);
+//   qDebug() << "[MainWindow l.51] -> *FORCED* single screen = (5, 35, 960, 520)";
+//#endif
+*/
     // this gets lost after deploying app ????
     QIcon icon(resolveAssetPath("assets/icons/QP-icon.png"));
     setWindowIcon(icon);
