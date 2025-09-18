@@ -29,7 +29,7 @@ MainWindow::MainWindow(QWidget *parent)
             m_videoWindow(nullptr), m_imageWindow(nullptr), m_loopStartMs(-1),
             m_loopEndMs(-1), m_currentBaseName("") {
 
-    setWindowTitle("QPlayerV009");
+    setWindowTitle("QPlayerV010");
 
     auto& applayoutManager = ScreenLayoutManager::instance();
     #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
@@ -58,7 +58,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QCoreApplication::setOrganizationName("AldoMusic");
-    QCoreApplication::setApplicationName("QPlayerV008");
+    QCoreApplication::setApplicationName("QPlayerV010");
 
     QSettings settings;
     QString savedStyle = settings.value("theme/lastStyle").toString();
@@ -927,7 +927,7 @@ void MainWindow::createMenus() {
         qDebug() << "[MainWindow] Help clicked";
     });
     QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
-        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9aa\n09-Sep-2025...\nA multimedia player for musicians.");
+        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.10.0a\n18-Sep-2025...\nA cross platform multimedia player \nfor musicians.");
     });
 }
 

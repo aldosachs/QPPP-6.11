@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.19)
-project(QPlayerV009 LANGUAGES CXX)
+project(QPlayerV010 LANGUAGES CXX)
 
 # Set Qt install path if needed (Windows/macOS)
 if(WIN32)
@@ -16,7 +16,7 @@ find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaW
 
 qt_standard_project_setup()
 
-qt_add_executable(QPlayerV009
+qt_add_executable(QPlayerV010
     WIN32 MACOSX_BUNDLE
     main.cpp
     mainwindow.cpp mainwindow.h
@@ -27,7 +27,7 @@ qt_add_executable(QPlayerV009
     screenlayoutmanager.cpp screenlayoutmanager.h
 )
 
-target_link_libraries(QPlayerV009
+target_link_libraries(QPlayerV010
     PRIVATE
         Qt6::Core
         Qt6::Gui
@@ -38,7 +38,7 @@ target_link_libraries(QPlayerV009
 
 include(GNUInstallDirs)
 
-install(TARGETS QPlayerV009
+install(TARGETS QPlayerV010
     BUNDLE  DESTINATION .
     RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
     LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
@@ -46,7 +46,7 @@ install(TARGETS QPlayerV009
 
 # macOS deploy script (optional, harmless on Windows)
 qt_generate_deploy_app_script(
-    TARGET QPlayerV009
+    TARGET QPlayerV010
     OUTPUT_SCRIPT deploy_script
     NO_UNSUPPORTED_PLATFORM_ERROR
 )

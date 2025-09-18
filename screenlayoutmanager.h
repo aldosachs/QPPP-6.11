@@ -7,7 +7,7 @@
 #include <QScreen>
 #include <QGuiApplication>
 
-#define DEVELOPMENT_TESTING false;  // simulate single monitor when more
+#define DEVELOPMENT_TESTING true;  // simulate single monitor when more
                                     // than one monitors are present???
 
 #define HARD_CODED_SINGLE_MONITOR false; // force single monitor mode
