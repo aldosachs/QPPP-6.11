@@ -19,8 +19,8 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
 //    QString currentTitle = windowTitle();
     // no need to reload image if it's already displayed...
     if (windowTitle() == QFileInfo(imagePath).fileName()){
-        qDebug () << "Imagewindow::21 " << windowTitle() + " - " + QFileInfo(imagePath).fileName();
-        qDebug () << "Imagewindow::22 🚀🚀 image is already set: " + QFileInfo(imagePath).fileName();
+        qDebug () << "Imagewindow::22 " << windowTitle() + " - " + QFileInfo(imagePath).fileName();
+        qDebug () << "Imagewindow::23 --> image is already set: " + QFileInfo(imagePath).fileName();
         return;
     }
 
@@ -93,6 +93,9 @@ void ImageWindow::applyOptimalWindowGeometry() {
         return;
     }
 
+    auto& imglayoutManager = ScreenLayoutManager::instance(); // Get screen instance
+    i_singleMonitor = (QGuiApplication::screens().count() == 1);  // get the actual number of screens
+
     QSize imageSize = m_originalPixmap.size();
     QScreen *primaryScreen = QGuiApplication::primaryScreen();
     if (!primaryScreen) {
@@ -125,15 +128,7 @@ void ImageWindow::applyOptimalWindowGeometry() {
         windowWidth = scaledImageSize.width();
         windowHeight = scaledImageSize.height();
 
-        auto& imglayoutManager = ScreenLayoutManager::instance(); // Get your singleton instance
-    #if defined(DEVELOPMENT_TESTING)           // set this *once* in screenlayoutmanager.h
-        imglayoutManager.overrideDualMonitor(false); // Simulate a monitor number for testing
-    #else
-        imglayoutManager.detectScreens(); // Detect actual screen setup
-    #endif
-
-        i_singleMonitor = (QGuiApplication::screens().count() == 1);
-        if (imglayoutManager.isSingleMonitor()||i_singleMonitor) {
+        if (imglayoutManager.isSingleMonitor() || i_singleMonitor) {
             // Set up layout for single monitor (example coordinates)
             windowX = (screenWidth - windowWidth) / 2; // Center horizontally
             windowY = (screenHeight - windowHeight) / 2; // Center vertically, offset by 200
@@ -141,17 +136,18 @@ void ImageWindow::applyOptimalWindowGeometry() {
         } else {
             // Configure for screen 2 in dual-monitor layout (example coordinates for left screen)
             // Assuming primary screen is the left one for typical dual setup
-            windowX = 280;    //35 -- 1940
-            windowY = 335;      //200 -- 35
+            windowX = 1980;    //35 -- 1940
+            windowY = 35;      //200 -- 35
             qDebug() << "[ImageWindow] Dual monitor detected. Placing on second screen (right).";
         }
 
     } else {
+
         // Portrait image (or square, handled as portrait for this logic)
         qDebug() << "[ImageWindow] Image is Portrait (or Square). Applying portrait window geometry.";
         // Use geometry approx. [930,35, width set by aspect ratio after height is calculated, 0.9*available height]
-        windowY = 35;
-        windowHeight = static_cast<int>(0.975 * screenHeight);
+
+        windowY = 35; // make sure we're not off the screen...
 
         // Calculate width based on aspect ratio after height is calculated
         QSize scaledImageSize = imageSize.scaled(QWIDGETSIZE_MAX, windowHeight, Qt::KeepAspectRatio);
@@ -160,7 +156,7 @@ void ImageWindow::applyOptimalWindowGeometry() {
         // Position at a specific X coordinate for portrait on a dual monitor setup (e.g., right monitor)
         // This might need refinement based on your exact dual-monitor layout
         // Place on the right side of the primary screen, or if it's dual, try second screen.
-        windowX = availableGeometry.x() + screenWidth - windowWidth - 50;
+        windowX = availableGeometry.x() + screenWidth - windowWidth + 10;   // - 50;
         qDebug() << "[ImageWindow] Attempting to place portrait image at X:" << windowX;
     }
 
