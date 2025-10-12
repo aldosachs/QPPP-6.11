@@ -15,7 +15,7 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
     m_imagePath(imagePath),
     m_initialGeometryApplied(false)
 {
-    //    QString currentTitle = windowTitle();
+    QString currentTitle = windowTitle();
     // no need to reload image if it's already displayed...
     if (windowTitle() == QFileInfo(imagePath).fileName()){
         qDebug () << "Imagewindow::21 " << windowTitle() + " - " + QFileInfo(imagePath).fileName();
