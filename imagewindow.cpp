@@ -144,6 +144,7 @@ void ImageWindow::applyOptimalWindowGeometry() {
         // Use geometry approx. [930,35, width set by aspect ratio after height is calculated, 0.9*available height]
 
         windowY = 35; // make sure we're not off the screen...
+        windowHeight = 800;
 
         // Calculate width based on aspect ratio after height is calculated
         QSize scaledImageSize = imageSize.scaled(QWIDGETSIZE_MAX, windowHeight, Qt::KeepAspectRatio);
@@ -213,7 +214,7 @@ void ImageWindow::resizeEvent(QResizeEvent *event) {
     // Always call the base class implementation first.
     QMainWindow::resizeEvent(event);
 
-    // Re-scale the image to fit the new window size.
-    // This makes the image responsive to window resizing.
+    // Re-scale the image to fit the new window size,
+    // make the image responsive to window resizing.
     scaleImage();
 }
