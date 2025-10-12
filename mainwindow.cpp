@@ -3,7 +3,6 @@
 #include "imagewindow.h"
 #include "playlistwidget.h"
 #include "utils.h"
-#include "screenlayoutmanager.h"
 #include <QVBoxLayout>
 #include <QApplication>
 #include <QLabel>
@@ -31,26 +30,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     setWindowTitle("QPlayerV010");
     setGeometry(5, 35, 1020, 520); // lock this in regardless of number of displays
-/*    auto& applayoutManager = ScreenLayoutManager::instance();
-    #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
-        applayoutManager.overrideDualMonitor(false);
-    #else
-        applayoutManager.detectScreens();
-    #endif
 
-    if (applayoutManager.isSingleMonitor()) {
-        setGeometry(5, 35, 1020, 520);
-        qDebug() << "[MainWindow l.43] -> app single screen = (5, 35, 960, 520)";
-    } else {
-        setGeometry(1940, 35, 1020, 520);
-        qDebug() << "[MainWindow l.46] -> app dual screen = (1940, 35, 960, 520)";
-    }
-
-// #if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
-//    setGeometry(5, 35, 1020, 520);
-//   qDebug() << "[MainWindow l.51] -> *FORCED* single screen = (5, 35, 960, 520)";
-//#endif
-*/
     // this gets lost after deploying app ????
     QIcon icon(resolveAssetPath("assets/icons/QP-icon.png"));
     setWindowIcon(icon);
@@ -190,7 +170,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_msb4->setIcon(QIcon(resolveAssetPath("assets/icons/msb4.png")));
     m_msb5 = new QAction("MSB 5", this);
     m_msb5->setIcon(QIcon(resolveAssetPath("assets/icons/msb5.png")));
-//    m_openplaylistfolder->setCheckable(true);
+
     m_jazz->setCheckable(true);
     m_beatles->setCheckable(true);
     m_taotwang->setCheckable(true);

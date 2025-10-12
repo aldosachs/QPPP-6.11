@@ -1,5 +1,4 @@
 #include "imagewindow.h"
-#include "screenlayoutmanager.h" // Your ScreenLayoutManager
 #include <QVBoxLayout>
 #include <QWidget>
 #include <QDebug>
@@ -93,9 +92,6 @@ void ImageWindow::applyOptimalWindowGeometry() {
         return;
     }
 
-    auto& imglayoutManager = ScreenLayoutManager::instance(); // Get screen instance
-    i_singleMonitor = (QGuiApplication::screens().count() == 1);  // get the actual number of screens
-
     QSize imageSize = m_originalPixmap.size();
     QScreen *primaryScreen = QGuiApplication::primaryScreen();
     if (!primaryScreen) {
@@ -128,7 +124,7 @@ void ImageWindow::applyOptimalWindowGeometry() {
         windowWidth = scaledImageSize.width();
         windowHeight = scaledImageSize.height();
 
-        if (imglayoutManager.isSingleMonitor() || i_singleMonitor) {
+        if (QGuiApplication::screens().count() == 1) {
             // Set up layout for single monitor (example coordinates)
             windowX = (screenWidth - windowWidth) / 2; // Center horizontally
             windowY = (screenHeight - windowHeight) / 2; // Center vertically, offset by 200

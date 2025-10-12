@@ -1,6 +1,5 @@
 #include "videowindow.h"
 #include "utils.h" // Assuming utils.h contains resolveAssetPath
-#include "screenlayoutmanager.h" // Assuming ScreenLayoutManager is correctly implemented
 #include <QApplication>
 #include <QDebug>
 #include <QVBoxLayout>
@@ -27,46 +26,13 @@ VideoWindow::VideoWindow(QWidget *parent)
     vw_player->setAudioOutput(vw_audioOutput);
     vw_player->setVideoOutput(vw_videoWidget);
 
-    // --- Screen Layout Management ---
-/*    auto& videolayoutManager = ScreenLayoutManager::instance();
-    // Using preprocessor defines for build configurations is good.
-    #if defined(DEVELOPMENT_TESTING) // set this *once* in screenlayoutmanager.cpp
-        videolayoutManager.overrideDualMonitor(false);
-    #else
-        videolayoutManager.detectScreens();
-    #endif
-
-    qDebug() << "[VideoWindow] -> isSingleMonitor() =" << videolayoutManager.isSingleMonitor();
-    if (videolayoutManager.isSingleMonitor()) {
-        // Adjust for single monitor
-        setGeometry(220, 300, 800, 600);
-        qDebug() << "[VideoWindow] -> video single screen geometry set";
-    } else {
-        // Adjust for dual monitors
-        setGeometry(2970, 35, 800, 600); // was 2950, 35, 800, 600...
-        qDebug() << "[VideoWindow] -> video dual screen geometry set";
-    }
-
-//#if defined(HARD_CODED_SINGLE_MONITOR)  // set this *once* in screenlayoutmanager.h
-//    setGeometry(220, 300, 800, 600);
-//    qDebug() << "[VideoWindow] -> video single screen geometry *FORCED*";
-//#endif
-*/
-
-//    setGeometry(1100, 35, 800, 600);  // dbl screen
-//         setGeometry(280, 335, 800, 600); // old sng screen
-    auto& applayoutManager = ScreenLayoutManager::instance();
-    v_singleMonitor = (QGuiApplication::screens().count() == 1);
-
-    if (applayoutManager.isSingleMonitor()||v_singleMonitor) {
+    if (QGuiApplication::screens().count() == 1) {
         setGeometry(280, 335, 800, 600);
         qDebug() << "[VideoWindow l.61] -> app single screen = (280, 335, 560, 440)";
     } else {
         setGeometry(1100, 35, 800, 600);
         qDebug() << "[VideoWindow l.64] -> app dual screen = (1100, 35, 800, 600)";
     }
-
-//    setGeometry(1100, 35, 560, 440);    // new sng screen
 
     setCentralWidget(vw_videoWidget); // Set the video widget as the central widget
 
