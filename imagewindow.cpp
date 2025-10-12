@@ -52,9 +52,18 @@ ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
         m_initialGeometryApplied = true;
     }
 
-    // QTimer::singleShot for the very first image scaling...
-    QTimer::singleShot(0, this, &ImageWindow::scaleImage);
-
+/*    // QTimer::singleShot for the very first image scaling...
+    QTimer::singleShot(0, this, &ImageWindow::scaleImage);  */
+// ##########################
+    // 🔹 Defer geometry & scaling until the window has a real size
+    QTimer::singleShot(0, this, [this] {
+        if (!m_initialGeometryApplied && !m_originalPixmap.isNull()) {
+            applyOptimalWindowGeometry();
+            m_initialGeometryApplied = true;
+        }
+        scaleImage();
+    });
+// ##########################
     // The resizeEvent will handle all subsequent scaling after the window is shown and resized.
 }
 
@@ -143,9 +152,9 @@ void ImageWindow::applyOptimalWindowGeometry() {
         qDebug() << "[ImageWindow] Image is Portrait (or Square). Applying portrait window geometry.";
         // Use geometry approx. [930,35, width set by aspect ratio after height is calculated, 0.9*available height]
 
-        windowX = 1980;
+//        windowX = 1980;
         windowY = 35; // make sure we're not off the screen...
-        windowHeight = 600;
+        windowHeight = imageSize.height() - 35;   //800;
 
         // Calculate width based on aspect ratio after height is calculated
         QSize scaledImageSize = imageSize.scaled(QWIDGETSIZE_MAX, windowHeight, Qt::KeepAspectRatio);
@@ -154,7 +163,7 @@ void ImageWindow::applyOptimalWindowGeometry() {
         // Position at a specific X coordinate for portrait on a dual monitor setup (e.g., right monitor)
         // This might need refinement based on your exact dual-monitor layout
         // Place on the right side of the primary screen, or if it's dual, try second screen.
-        windowX = availableGeometry.x() + screenWidth - windowWidth - 50;
+        windowX = (availableGeometry.x() + screenWidth - windowWidth - 50) + 200;
         qDebug() << "[ImageWindow] Attempting to place portrait image at X:" << windowX;
     }
 
@@ -169,7 +178,15 @@ void ImageWindow::applyOptimalWindowGeometry() {
         windowHeight = (availableGeometry.y() + screenHeight) - windowY;
     }
 
+
     // Apply the calculated window geometry
+    windowY = 35; // make sure we're not off the screen...
+    windowHeight = imageSize.height() - 35;   //800;
+
+    // Calculate width based on aspect ratio after height is calculated
+    QSize scaledImageSize = imageSize.scaled(QWIDGETSIZE_MAX, windowHeight, Qt::KeepAspectRatio);
+    windowWidth = scaledImageSize.width();
+//    setGeometry(1940,35,1800,1040);
     setGeometry(windowX, windowY, windowWidth, windowHeight);
     qDebug() << "[ImageWindow] Window geometry set to:" << windowX << "," << windowY << "," << windowWidth << "," << windowHeight;
 }
