@@ -29,6 +29,7 @@ private:
     QScrollArea *m_scrollArea;
     QPixmap m_originalPixmap;
     bool m_initialGeometryApplied;
+    bool i_singleMonitor;
 };
 
 #endif // IMAGEWINDOW_H

@@ -30,7 +30,7 @@ MainWindow::MainWindow(QWidget *parent)
             m_loopEndMs(-1), m_currentBaseName("") {
 
     setWindowTitle("QPlayerV010");
-    setGeometry(5, 35, 1020, 520);
+    setGeometry(5, 35, 1020, 520); // lock this in regardless of number of displays
 /*    auto& applayoutManager = ScreenLayoutManager::instance();
     #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
         applayoutManager.overrideDualMonitor(false);

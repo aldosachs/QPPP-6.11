@@ -85,6 +85,8 @@ private:
     // --- Member Variables ---
     // Flags
     bool vw_isSeeking = false; // To prevent slider jumps during user drag
+//    bool v_dualMonitor;
+    bool v_singleMonitor;
 
     // UI elements
     QLabel *vw_elapsedLabel = nullptr;

@@ -8,6 +8,7 @@
 #include <QApplication> // For QApplication::primaryScreen()
 #include <QTimer>         // For singleShot to defer initial scaling
 #include <QFileInfo>      // For QFileInfo to get file name
+#include <QApplication>
 #include <QGuiApplication> // For QGuiApplication::screens()
 
 ImageWindow::ImageWindow(const QString &imagePath, QWidget *parent)
@@ -131,7 +132,8 @@ void ImageWindow::applyOptimalWindowGeometry() {
         imglayoutManager.detectScreens(); // Detect actual screen setup
     #endif
 
-        if (imglayoutManager.isSingleMonitor()) {
+        i_singleMonitor = (QGuiApplication::screens().count() == 1);
+        if (imglayoutManager.isSingleMonitor()||i_singleMonitor) {
             // Set up layout for single monitor (example coordinates)
             windowX = (screenWidth - windowWidth) / 2; // Center horizontally
             windowY = (screenHeight - windowHeight) / 2; // Center vertically, offset by 200
@@ -139,9 +141,9 @@ void ImageWindow::applyOptimalWindowGeometry() {
         } else {
             // Configure for screen 2 in dual-monitor layout (example coordinates for left screen)
             // Assuming primary screen is the left one for typical dual setup
-            windowX = 1940;
-            windowY = 35;
-            qDebug() << "[ImageWindow] Dual monitor detected. Placing on primary screen (left).";
+            windowX = 280;    //35 -- 1940
+            windowY = 335;      //200 -- 35
+            qDebug() << "[ImageWindow] Dual monitor detected. Placing on second screen (right).";
         }
 
     } else {
@@ -157,18 +159,8 @@ void ImageWindow::applyOptimalWindowGeometry() {
 
         // Position at a specific X coordinate for portrait on a dual monitor setup (e.g., right monitor)
         // This might need refinement based on your exact dual-monitor layout
-        windowX = availableGeometry.x() + screenWidth - windowWidth - 50; // Place on the right side of the primary screen, or if it's dual, try second screen.
-        // This logic assumes `availableGeometry.x()` is 0 for the primary screen.
-        // For a truly second screen placement, you'd need QGuiApplication::screens()[1]->geometry().x()
-        // If you want to place it specifically on the *second* monitor, you'd need to check
-        // if QGuiApplication::screens().count() > 1 and then use QGuiApplication::screens()[1]->geometry().x()
-        // For simplicity, let's just make sure it stays within the current primary screen for now
-        // if (ScreenLayoutManager::instance().isDualMonitor() && QGuiApplication::screens().count() > 1) {
-        //     windowX = QGuiApplication::screens()[1]->geometry().x() + (QGuiApplication::screens()[1]->geometry().width() - windowWidth) / 2;
-        //     windowY = QGuiApplication::screens()[1]->geometry().y() + 35;
-        // } else {
-        //     windowX = (screenWidth - windowWidth) / 2; // Default to center if single monitor
-        // }
+        // Place on the right side of the primary screen, or if it's dual, try second screen.
+        windowX = availableGeometry.x() + screenWidth - windowWidth - 50;
         qDebug() << "[ImageWindow] Attempting to place portrait image at X:" << windowX;
     }
 
