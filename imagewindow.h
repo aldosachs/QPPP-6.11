@@ -14,7 +14,7 @@ public:
 
     bool setImage(const QString &imagePath);
 
-    // ✨ NEW PUBLIC GETTER ✨
+    // public getter
     QString imagePath() const { return m_imagePath; }
 
 protected:
@@ -29,7 +29,6 @@ private:
     QScrollArea *m_scrollArea;
     QPixmap m_originalPixmap;
     bool m_initialGeometryApplied;
-    bool i_singleMonitor;
 };
 
 #endif // IMAGEWINDOW_H
