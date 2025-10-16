@@ -13,6 +13,7 @@
 #include "videowindow.h"
 #include "imagewindow.h"
 #include "playlistwidget.h"
+#include "preferencesdialog.h"
 
 enum class AudioMode { Full, Backing, Split, NinetyPercent, EightyPercent, Stems };
 

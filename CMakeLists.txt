@@ -3,16 +3,16 @@ project(QPlayerV010 LANGUAGES CXX)
 
 # Set Qt install path if needed (Windows/macOS)
 if(WIN32)
-    set(CMAKE_PREFIX_PATH "D:/Qt/6.9.2/mingw_64/lib/cmake")
+    set(CMAKE_PREFIX_PATH "D:/Qt/6.10.0/mingw_64/lib/cmake")
 elseif(APPLE)
-    set(CMAKE_PREFIX_PATH "/Users/aldosachs/Qt/6.9.2/macos/lib/cmake")
+    set(CMAKE_PREFIX_PATH "/Users/aldosachs/Qt/6.10.0/macos/lib/cmake")
 endif()
 
 set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_AUTOUIC ON)
 
-find_package(Qt6 6.9 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Widgets Multimedia MultimediaWidgets)
 
 qt_standard_project_setup()
 
@@ -25,6 +25,7 @@ qt_add_executable(QPlayerV010
     utils.h
     videowindow.cpp videowindow.h
     screenlayoutmanager.cpp screenlayoutmanager.h
+    preferencesdialog.cpp preferencesdialog.h
 )
 
 target_link_libraries(QPlayerV010

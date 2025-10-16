@@ -1,6 +1,7 @@
 #include "mainwindow.h"
 #include "videowindow.h"
 #include "imagewindow.h"
+#include "preferencesdialog.h"
 #include "playlistwidget.h"
 #include "utils.h"
 #include <QVBoxLayout>
@@ -53,6 +54,13 @@ MainWindow::MainWindow(QWidget *parent)
             qDebug() << "[Theme] No saved or fallback style found. Using default QPlayer styling.";
         }
     }
+
+    // --- Read new settings ---
+    int screenCount = settings.value("display/screenCount", 1).toInt();
+    QString resourcePath = settings.value("paths/resourceFolder", QDir::currentPath()).toString();
+    qDebug() << "Current Screen Count Setting:" << screenCount;
+    qDebug() << "Current Resource Path Setting:" << resourcePath;
+    // ... use screenCount and resourcePath to initialize your app state ...
 
     createMenus();
     m_player->setAudioOutput(m_audioOutput);
@@ -881,8 +889,11 @@ void MainWindow::createMenus() {
 
     QMenu *settingsMenu = menuBar()->addMenu(tr("&Settings"));
     QAction *prefsAction = settingsMenu->addAction(QIcon(resolveAssetPath("assets/icons/settings.png")),
-                                                   tr("&Preferences"), this, []() {
+                                                   tr("&Preferences"), this, [this]() {   // second [this] might be dodgy...
                                                        qDebug() << "[MainWindow] Preferences clicked";
+                                                        // Create and show the dialog (modal)
+                                                       PreferencesDialog dialog(this);  // the (this) might be dodgy...
+                                                       dialog.exec();
                                                    });
 
     themesAction = settingsMenu->addAction(
@@ -907,7 +918,7 @@ void MainWindow::createMenus() {
         qDebug() << "[MainWindow] Help clicked";
     });
     QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
-        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.10.0a\n18-Sep-2025...\nA cross platform multimedia player \nfor musicians.");
+        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.10.0a\n16-Oct-2025...\nA cross platform multimedia player \nfor musicians.");
     });
 }
 
