@@ -1,0 +1,92 @@
+# ---- Build Artifacts ----
+build*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+*.ninja
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.a
+
+#----- Backups and Deploy artefacts ---
+build*/
+docs*/
+deploy*/
+
+# ---- Qt Specific ----
+*.autosave
+*.qmake.stash
+*.qmake.cache
+*.pro.user
+*.pro.user.*
+*.user
+*.user.*
+
+# ---- Qt Creator / CLion ----
+.idea/
+*.iml
+.vscode/
+*.kate-swp
+
+# ---- OS / Editor files ----
+.DS_Store
+Thumbs.db
+*.log
+*.bak
+*.tmp
+
+# ---- Custom paths ----
+/debug/
+/release/
+/out/
+/bin/
+/lib/
+
+# ---- Local config ----
+*.ini
+settings.ini
+# Prerequisites
+*.d
+
+# Compiled Object files
+*.slo
+*.lo
+*.o
+*.obj
+
+# Precompiled Headers
+*.gch
+*.pch
+
+# Linker files
+*.ilk
+
+# Debugger Files
+*.pdb
+
+# Compiled Dynamic libraries
+*.so
+*.dylib
+*.dll
+
+# Fortran module files
+*.mod
+*.smod
+
+# Compiled Static libraries
+*.lai
+*.la
+*.a
+*.lib
+
+# Executables
+*.exe
+*.out
+*.app
+
+# debug information files
+*.dwo
