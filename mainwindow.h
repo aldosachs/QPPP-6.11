@@ -52,7 +52,7 @@ private slots:
     void selectImageType();
     void openPlaylist();
     void loadStyleSheetFromFile(const QString &filePath);
-    void loadStems();
+//    void loadStems();
     void applyLoopSelection(const qint64 startTime, const qint64 endTime);
     void onMediaFailed();
 
@@ -72,7 +72,7 @@ private:
     void resetImageWindow();
     void updateFileInfo(const QString &filePath, const QString &audioPath, const QStringList &assetPaths);
     void checkAndPlayCountIn();
-    void updateStemFaders(bool enable);
+//    void updateStemFaders(bool enable);
     void clearStemPlayers();
 
     QMediaPlayer *m_player;

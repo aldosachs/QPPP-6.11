@@ -29,7 +29,7 @@ MainWindow::MainWindow(QWidget *parent)
             m_videoWindow(nullptr), m_imageWindow(nullptr), m_loopStartMs(-1),
             m_loopEndMs(-1), m_currentBaseName("") {
 
-    setWindowTitle("QPlayerV009");
+    setWindowTitle("QPPP-6.11v001");
 
     auto& applayoutManager = ScreenLayoutManager::instance();
     #if defined(DEVELOPMENT_TESTING)  // set this *once* in screenlayoutmanager.cpp
@@ -58,7 +58,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     QSettings::setDefaultFormat(QSettings::IniFormat);
     QCoreApplication::setOrganizationName("AldoMusic");
-    QCoreApplication::setApplicationName("QPlayerV008");
+    QCoreApplication::setApplicationName("QPPP-6.11v001");
 
     QSettings settings;
     QString savedStyle = settings.value("theme/lastStyle").toString();
@@ -142,9 +142,10 @@ MainWindow::MainWindow(QWidget *parent)
     m_openplaylistfolder->setIcon(QIcon(resolveAssetPath("assets/icons/openplaylist.png")));
     settingsGroup->addAction(m_openplaylistfolder);
 
+/*switchoffstems
     m_loadstems = new QAction("Load stems from folder", this);
     m_loadstems->setIcon(QIcon(resolveAssetPath("assets/icons/equalizer_64.png")));
-    settingsGroup->addAction(m_loadstems);
+    settingsGroup->addAction(m_loadstems); */
 
     m_styles = new QAction("Select a theme", this);
     m_styles->setIcon(QIcon(resolveAssetPath("assets/icons/themes.png")));
@@ -247,6 +248,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     faderLayout->addWidget(masterPanel, 1);
 
+/*switchoffstems
     QWidget *stemsPanel = new QWidget(this);
     QHBoxLayout *stemsLayout = new QHBoxLayout(stemsPanel);
     stemsPanel->setStyleSheet(
@@ -268,7 +270,7 @@ MainWindow::MainWindow(QWidget *parent)
         stemLayout->addWidget(m_stemFaders[i]);
         stemsLayout->addWidget(stemWrapper);
     }
-    faderLayout->addWidget(stemsPanel, 4);
+    faderLayout->addWidget(stemsPanel, 4);  */
     leftLayout->addWidget(faderPanel, 2);
     contentLayout->addWidget(leftPanel, 3);
 
@@ -483,6 +485,7 @@ MainWindow::MainWindow(QWidget *parent)
     });
 
     connect(m_playlistWidget, &PlaylistWidget::loopSelected, this, &MainWindow::applyLoopSelection);
+/*switchoffstems
     connect(this, &MainWindow::stemPlayersChanged, this, [this]() {
         if (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) {
             disconnect(m_player, &QMediaPlayer::positionChanged, this, nullptr);
@@ -503,7 +506,7 @@ MainWindow::MainWindow(QWidget *parent)
             for (auto *player : m_stemPlayers) {
                 connect(player, &QMediaPlayer::positionChanged, this, &MainWindow::checkLoopPosition);
             }
-        } else {
+        } else {             
             disconnect(m_stemPlayers[0], &QMediaPlayer::positionChanged, this, nullptr);
             disconnect(m_stemPlayers[0], &QMediaPlayer::durationChanged, this, nullptr);
             connect(m_player, &QMediaPlayer::positionChanged, this, [this](qint64 pos) {
@@ -517,7 +520,7 @@ MainWindow::MainWindow(QWidget *parent)
                 m_progressSlider->setEnabled(dur > 0);
             });
         }
-    });
+    }); */
 
     connect(audioGroup, &QActionGroup::triggered, this, &MainWindow::selectAudioMode);
     connect(imageGroup, &QActionGroup::triggered, this, &MainWindow::selectImageType);
@@ -538,7 +541,7 @@ MainWindow::MainWindow(QWidget *parent)
 
     connect(m_videoWindow, &VideoWindow::mediaFailed, this, &MainWindow::onMediaFailed);
     qDebug() << "[MainWindow] Video window and playlist connected";
-    connect(m_loadstems, &QAction::triggered, this, &MainWindow::loadStems);
+/*switchoffstems     connect(m_loadstems, &QAction::triggered, this, &MainWindow::loadStems); */
     m_statusBar->showMessage("Ready");
 
     setFocusPolicy(Qt::StrongFocus);
@@ -735,11 +738,12 @@ void MainWindow::selectAudioMode() {
         qDebug() << "[MainWindow 733] m_videoWindow is TRUE, returning...";
         return;
     }
+/*switchoffstems
     // if stems running - leave mode as Stems and exit
     if (m_currentMode == AudioMode::Stems){
         qDebug() << "[MainWindow 723] selectAudioMode in stems, returning...";
         return;
-    }
+    } */
     QStringList knownParts = {"_backing", "_split", "_90pc", "_80pc"};  // could be others in the future, like _110, or _80pc
     qDebug() << "[MainWindow:722] m_currentAudioPath: " << m_currentAudioPath;
     QFileInfo fileInfo(m_currentAudioPath);
@@ -755,7 +759,7 @@ void MainWindow::selectAudioMode() {
     }
     if (m_audioFull->isChecked()) {
         m_currentMode = AudioMode::Full;
-        updateStemFaders(false);
+/*switchoffstems        updateStemFaders(false); */
         qDebug() << "[MainWindow] Audio mode: Full track";
 
         QString newFile = dirPath + "/" + baseName + "." + extension;
@@ -764,7 +768,7 @@ void MainWindow::selectAudioMode() {
         m_fileInfoList->addItem("🎶 Audio: " + newFile);
     } else if (m_audioBkg->isChecked()) {
         m_currentMode = AudioMode::Backing;
-        updateStemFaders(false);
+/*switchoffstems        updateStemFaders(false); */
         qDebug() << "[MainWindow] Audio mode: Backing track";
         // we're adding in the '_backing.mp3'
         QString auType = {"_backing"};
@@ -779,7 +783,7 @@ void MainWindow::selectAudioMode() {
 
     } else if (m_audioSplit->isChecked()) {
         m_currentMode = AudioMode::Split;
-        updateStemFaders(false);
+/*switchoffstems        updateStemFaders(false); */
         qDebug() << "[MainWindow] Audio mode: Split stereo";
         // we're adding in the '_split.mp3'
         QString auType = {"_split"};
@@ -793,7 +797,7 @@ void MainWindow::selectAudioMode() {
         }
     } else if (m_audio90pc->isChecked()) {
         m_currentMode = AudioMode::NinetyPercent;
-        updateStemFaders(false);
+/*switchoffstems        updateStemFaders(false); */
         qDebug() << "[MainWindow:749] Audio mode: 90% track" << m_currentAudioPath;
         // we're adding in the '_90pc.mp3'
         QString auType = {"_90pc"};
@@ -807,7 +811,7 @@ void MainWindow::selectAudioMode() {
         }
     } else if (m_audio80pc->isChecked()) {
         m_currentMode = AudioMode::EightyPercent;
-        updateStemFaders(false);
+/*switchoffstems        updateStemFaders(false); */
         qDebug() << "[MainWindow:749] Audio mode: 80% track" << m_currentAudioPath;
         // we're adding in the '_80pc.mp3'
         QString auType = {"_80pc"};
@@ -819,14 +823,16 @@ void MainWindow::selectAudioMode() {
         } else {
             qDebug() << "File " << newFile << " does not exist";
         }
-    } else {
+ /*    } else {
+
         m_currentMode = AudioMode::Stems;
         updateStemFaders(true);
         qDebug() << "[MainWindow] Audio mode: Stems";
+    }*/
+/*     if (m_currentMode != AudioMode::Stems) {
+    } */
     }
-    if (m_currentMode != AudioMode::Stems) {
-        loadMediaWithoutPlaying(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
-    }
+    loadMediaWithoutPlaying(m_currentAudioPath, m_currentVideoPath, m_currentImagePath, m_currentAssetPaths);
 }
 
 void MainWindow::selectImageType() {
@@ -894,8 +900,10 @@ void MainWindow::createMenus() {
     QMenu *fileMenu = menuBar()->addMenu(tr("&File"));
     QAction *openAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/playlist.png")),
                                               tr("&Open Playlist"), this, &MainWindow::openPlaylist);
-    QAction *loadstemsAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/equalizer_16.png")),
+/*switchoffstems
+     QAction *loadstemsAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/equalizer_16.png")),
                                                    tr("&Load Stems"), this, &MainWindow::loadStems);
+*/
     QAction *exitAction = fileMenu->addAction(QIcon(resolveAssetPath("assets/icons/exit.png")),
                                               tr("E&xit"), this, &MainWindow::close);
 
@@ -927,7 +935,7 @@ void MainWindow::createMenus() {
         qDebug() << "[MainWindow] Help clicked";
     });
     QAction *aboutAction = helpMenu->addAction(QIcon(resolveAssetPath("assets/icons/about.png")), tr("About"), this, [this]() {
-        QMessageBox::about(this, "About QPlayer", "QPlayer\nVersion 0.0.9aa\n09-Sep-2025...\nA multimedia player for musicians.");
+        QMessageBox::about(this, "About QPPP", "QPPP-6.11v001\n9-Apr-2026...\nA cross platform multimedia player \nfor musicians.");
     });
 }
 
@@ -1002,11 +1010,12 @@ void MainWindow::resetMediaState() {
     m_loopEndLabel->setText("00:00");
     m_loopButton->setChecked(false);
 
-    // Disconnect only stem-related signals to avoid breaking m_player
+/*switchoffstems
+     // Disconnect only stem-related signals to avoid breaking m_player
     for (auto *player : m_stemPlayers) {
         disconnect(player, &QMediaPlayer::positionChanged, this, nullptr);
         disconnect(player, &QMediaPlayer::durationChanged, this, nullptr);
-    }
+    } */
 
     // Cleanup image and video windows
     if (m_imageWindow) {
@@ -1022,12 +1031,13 @@ void MainWindow::resetMediaState() {
         qDebug() << "[MainWindow] Video window closed";
     }
 
-    // Reset stems faders
+/*switchoffstems
+     // Reset stems faders
     updateStemFaders(false);
     for (int i = 0; i < 6; ++i) {
         m_stemFaders[i]->setValue(70); // Reset to default value
         m_faderLabels[i + 1]->setText("Trk\n" + QString::number(i + 1));
-    }
+    } */
 
     // Reinitialize main player and audio output
     m_player->stop();
@@ -1038,11 +1048,12 @@ void MainWindow::resetMediaState() {
     m_durationLabel->setText("0:00");
     m_progressSlider->setEnabled(false);
 
+/*switchoffstems
     // Ensure mode is set appropriately (reset to default if needed)
     if (m_currentMode == AudioMode::Stems) {
         m_currentMode = AudioMode::Full; // Default back to full audio mode
         m_audioFull->setChecked(true);
-    }
+    } */
 }
 
 
@@ -1102,7 +1113,10 @@ void MainWindow::applyLoopSelection(const qint64 startTime, const qint64 endTime
     bool isAudio = !m_currentAudioPath.isEmpty() && audioInfo.suffix().toLower() == "mp3";
 
     if (isAudio || m_currentMode == AudioMode::Stems) {
-        QMediaPlayer* primaryPlayer = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0] : m_player;
+/*switchoffstems
+         QMediaPlayer* primaryPlayer = (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) ? m_stemPlayers[0] : m_player;
+*/
+        QMediaPlayer* primaryPlayer = m_player;
         disconnect(primaryPlayer, &QMediaPlayer::positionChanged, this, nullptr);
         connect(primaryPlayer, &QMediaPlayer::positionChanged, this, [this, primaryPlayer](qint64 pos) {
             if (!m_isSeeking && primaryPlayer->duration() > 0) {
@@ -1218,7 +1232,7 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
             m_imageWindow = nullptr;
         }
 
-        if (m_currentMode != AudioMode::Stems) {
+/*switchoffstems        if (m_currentMode != AudioMode::Stems) {
             if (!audioPath.isEmpty()) {
                 qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
                 m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
@@ -1228,8 +1242,17 @@ void MainWindow::loadMediaWithoutPlaying(const QString &audioPath, const QString
                 m_currentVideoPath = videoPath;
                 openVideoWindow(resolvedVideoPath);
             }
-        }
+        } */
 
+        if (!audioPath.isEmpty()) {
+            qDebug() << "[MainWindow] Setting audio source:" << resolvedAudioPath;
+            m_player->setSource(QUrl::fromLocalFile(resolvedAudioPath));
+        }
+        if (!videoPath.isEmpty() && videoPath != m_currentVideoPath) {
+            qDebug() << "[MainWindow] Creating video window for:" << resolvedVideoPath;
+            m_currentVideoPath = videoPath;
+            openVideoWindow(resolvedVideoPath);
+        }
         if (!audioPath.isEmpty()) {
             loadLoopData(audioPath); // Parse but don’t apply
             emit updatePresetLoopsSignal(audioPath); // Trigger tab population
@@ -1270,6 +1293,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
     case Qt::Key_A:
     case Qt::Key_Z:
     case Qt::Key_Space:
+        /* switchoffstems
         if (m_currentMode == AudioMode::Stems && !m_stemPlayers.isEmpty()) {
             for (auto *player : m_stemPlayers) {
                 if (player->playbackState() == QMediaPlayer::PlayingState) {
@@ -1278,7 +1302,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
                     player->play();
                 }
             }
-        } else {
+        } else { */
             if (m_player->playbackState() == QMediaPlayer::PlayingState) {
                 m_player->pause();
                 qDebug() << "[MainWindow] Audio paused via" << event->text();
@@ -1286,7 +1310,7 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
                 m_player->play();
                 qDebug() << "[MainWindow] Audio played via" << event->text();
             }
-        }
+//switchoffstems        }
         break;
     default:
         QMainWindow::keyPressEvent(event);
@@ -1294,7 +1318,8 @@ void MainWindow::keyPressEvent(QKeyEvent *event) {
     }
 }
 
-void MainWindow::updateStemFaders(bool enable) {
+/* switchoffstems
+    void MainWindow::updateStemFaders(bool enable) {
     for (int i = 0; i < 6; ++i) {
         m_stemFaders[i]->setEnabled(enable);
         if (enable && i < m_stemPlayers.size()) {
@@ -1302,6 +1327,7 @@ void MainWindow::updateStemFaders(bool enable) {
         }
     }
 }
+*/
 
 void MainWindow::clear_m_playerUi(){
     if (m_clearingUi) {
@@ -1326,6 +1352,7 @@ void MainWindow::clear_m_playerUi(){
     m_clearingUi = false;
 }
 
+/* switchoffstems
 // Helper to clean up stem players
 void MainWindow::clearStemPlayers() {
     for (auto *player : m_stemPlayers) {
@@ -1426,4 +1453,4 @@ void MainWindow::loadStems() {
         m_statusBar->showMessage("Loaded " + QString::number(m_stemPlayers.size()) + " stems");
     }
 }
-
+*/
